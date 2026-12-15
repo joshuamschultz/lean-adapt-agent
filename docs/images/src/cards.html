@@ -1,0 +1,64 @@
+<!-- README cards, BlackArc graphics style. Render with the blackarc-graphics skill:
+     python3 <blackarc-graphics>/scripts/render.py docs/images/src/cards.html docs/images/ --check -->
+
+<div class="card tall" id="components">
+  <div class="wash"></div>
+  <div class="brand">BlackArc<i></i></div>
+  <h1>One object.<br>Five parts it can edit.</h1>
+  <p class="deck">Everything the agent is lives in one file. The model reads it every turn and changes it while it works.</p>
+
+  <div class="withrail" style="margin-top:38px">
+    <div class="steps" style="margin-top:0">
+      <div class="step"><span class="badge">1</span>
+        <div><h3>Tools</h3><p>Python methods it wrote and bound to itself. Same name replaces.</p></div>
+        <svg class="art" viewBox="0 0 190 56" fill="none"><rect x="6" y="14" width="40" height="28" rx="3" stroke="#C7D6E8" stroke-width="2"/><path d="M54 28 H96" stroke="#0073FE" stroke-width="2"/><rect x="104" y="14" width="40" height="28" rx="3" fill="#0073FE"/><path d="M152 28 H182" stroke="#9CC2FF" stroke-width="2" stroke-dasharray="4 4"/></svg>
+      </div>
+      <div class="step"><span class="badge">2</span>
+        <div><h3>Skills</h3><p>Prose judgment. Only the name rides along; the body loads on demand.</p></div>
+        <svg class="art" viewBox="0 0 190 56" fill="none"><path d="M10 14 H120" stroke="#0073FE" stroke-width="2.5" stroke-linecap="round"/><path d="M10 28 H150" stroke="#C7D6E8" stroke-width="2" stroke-linecap="round"/><path d="M10 42 H96" stroke="#C7D6E8" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="step"><span class="badge">3</span>
+        <div><h3>Prompts</h3><p>Identity, draft, review. It can rewrite how it thinks.</p></div>
+        <svg class="art" viewBox="0 0 190 56" fill="none"><circle cx="30" cy="28" r="16" stroke="#C7D6E8" stroke-width="2"/><circle cx="30" cy="28" r="6" fill="#0073FE"/><path d="M54 28 H170" stroke="#0073FE" stroke-width="2" stroke-dasharray="6 6"/></svg>
+      </div>
+      <div class="step"><span class="badge">4</span>
+        <div><h3>Methods</h3><p>Its own run, act and review. Rewritten live and rebound on load.</p></div>
+        <svg class="art" viewBox="0 0 190 56" fill="none"><path d="M20 28 C 20 6, 70 6, 70 28 C 70 50, 20 50, 20 28" stroke="#0073FE" stroke-width="2.5"/><path d="M96 28 H170" stroke="#C7D6E8" stroke-width="2"/><circle cx="170" cy="28" r="5" fill="#22D3EE"/></svg>
+      </div>
+      <div class="step"><span class="badge">5</span>
+        <div><h3>Specialists</h3><p>A group of tools moved into a named child, out of the root's context.</p></div>
+        <svg class="art" viewBox="0 0 190 56" fill="none"><circle cx="30" cy="28" r="9" fill="#0073FE"/><path d="M39 28 L90 12 M39 28 L90 28 M39 28 L90 44" stroke="#9CC2FF" stroke-width="1.5"/><circle cx="98" cy="12" r="6" fill="#9CC2FF"/><circle cx="98" cy="28" r="6" fill="#9CC2FF"/><circle cx="98" cy="44" r="6" fill="#9CC2FF"/></svg>
+      </div>
+    </div>
+    <div class="rail">
+      <div class="note"><b>agent_state.json</b><p>holds parts 1 to 5. One atomic snapshot.</p></div>
+      <div class="note"><b>defaults.json</b><p>seeds a new agent once. Never merged over a grown one.</p></div>
+      <div class="note"><b>Memory</b><p>facts about your world. Kept in the workspace, beside the agent.</p></div>
+    </div>
+  </div>
+
+  <div class="summary"><span class="dot"></span>
+    <span>Task <em>&rarr;</em> gap <em>&rarr;</em> a new part, kept for next time</span></div>
+</div>
+
+<div class="card wide" id="corrections">
+  <div class="wash b"></div>
+  <div class="eyebrow">simple-agent <b>/ Corrections and review</b></div>
+  <h1>Corrections fix the part that failed.</h1>
+  <p class="deck">Tell it once with <code>!fb</code>. The fix goes into the part that made the mistake, so it stays fixed.</p>
+  <div class="flow">
+    <div class="box on"><span class="lb">You</span><span class="ti">!fb</span>
+      <span class="tx">Say what was wrong. The last task is marked failed.</span></div>
+    <div class="arw">&rarr;</div>
+    <div class="box"><span class="lb">Agent</span><span class="ti">Find the source</span>
+      <span class="tx">Memory, tool, skill, prompt, method, or specialist.</span></div>
+    <div class="arw">&rarr;</div>
+    <div class="box"><span class="lb">Agent</span><span class="ti">Repair it</span>
+      <span class="tx">Change that part and say what changed. Saved to state.</span></div>
+    <div class="arw">&rarr;</div>
+    <div class="box on"><span class="lb">Review</span><span class="ti">Look back</span>
+      <span class="tx">Every 5 tasks, or after 2 corrections. Prunes, merges, fills gaps.</span></div>
+  </div>
+  <div class="foot"><span>Type <code>review</code> to run it now.</span>
+    <span class="src">Review reads the last 50 exchanges<br>and the full capability inventory.</span></div>
+</div>

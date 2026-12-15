@@ -15,6 +15,17 @@ agent_state.json
 *state*.json
 # backups of any of the above are just as private
 *.bak
+# renamed or archived agents, e.g. `mv agent_state.json my-old-agent.json`
+*agent*.json
+# save-conflict copies written beside the state file
+*.conflict-*
+# example and test agents, with their workspaces
+examples/
+example_*/
+test_agent*/
+test_workspace*/
+*_workspace/
+adhoc_*/
 # append-only history
 traces.jsonl
 **/traces.jsonl
@@ -39,6 +50,10 @@ __pycache__/
 build/
 dist/
 .pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
 .mypy_cache/
 .ruff_cache/
 .ipynb_checkpoints/
@@ -53,6 +68,8 @@ dist/
 # --- diagram sources -------------------------------------------------------
 # mermaid sources + render config. Only the rendered assets/*.svg get pushed.
 diagrams/
+# generated page the diagram build script writes; the .py is the source
+docs/images/src/diagrams.html
 
 # --- scratch ---------------------------------------------------------------
 tmp/

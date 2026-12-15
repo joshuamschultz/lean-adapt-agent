@@ -81,19 +81,20 @@ a short descriptive identity, and a meter. Everything else is a lever the model 
 The model chooses when to use those levers. The Python harness validates, executes, stores,
 and exposes the result on the next model step.
 
-```text
-request
-   ↓
-SelfBuildingAgent.act()
-   ↓
-model chooses an existing capability
-   ├── enough → execute it
-   └── gap    → build or rewrite a capability → execute it
-   ↓
-answer + current state snapshot
-```
+<p align="center">
+  <img src="docs/images/object.png" alt="One turn: task, act(), model, lever, answer. Beside it: agent_state.json, the levers that write it, and the maintenance review." width="100%">
+</p>
+
+*Solid blue is one turn: your task goes in, the model picks a lever, the lever runs, and the
+answer comes back. Orange is the set of levers that change the agent itself. Teal is
+`agent_state.json`, the one file that is the agent; every turn is rebuilt from it. Purple is
+the maintenance review, which runs off the request path. A dashed box happens only sometimes.*
 
 ## One current state
+
+<p align="center">
+  <img src="docs/images/components.png" alt="Five parts the agent can edit: tools, skills, prompts, methods, specialists" width="520">
+</p>
 
 `agent_state.json` is the current agent. It contains:
 
@@ -161,6 +162,14 @@ Before registration, the harness parses the source and verifies that it contains
 correctly named top-level function whose first argument is `self`. A replacement uses the same
 name, so callers keep one stable interface.
 
+<p align="center">
+  <img src="docs/images/gap-to-tool.png" alt="Eight steps from a task with a gap to a saved tool the next turn can call" width="100%">
+</p>
+
+*One gap becoming a tool, left to right. Blue is the running turn. Orange is the one gate: the
+draft must be exactly one top-level function whose first argument is `self`. Teal is where the
+tool is kept. Two failed drafts in a row tell the model to stop and change its approach.*
+
 A skill is lighter-weight:
 
 ```json
@@ -190,6 +199,10 @@ Every few tasks, maintenance reviews recent real exchanges alongside the current
 inventory. It looks for repeated manual work, unused or overlapping capabilities, missed
 skills, recurring corrections, and unreachable stored data. Type `review` to run it now.
 
+<p align="center">
+  <img src="docs/images/corrections.png" alt="!fb, find the source, repair it, look back in review" width="100%">
+</p>
+
 ## Terminal commands
 
 ```text
@@ -210,6 +223,14 @@ exit               save and exit
 ```
 
 ## Execution and privacy boundary
+
+<p align="center">
+  <img src="docs/images/boundary.png" alt="Model provider on one side of the network; on your machine, the harness, the workspace, and bash" width="100%">
+</p>
+
+*Blue marks where work runs: the provider's model, and your shell. Orange is the harness, which
+strips known secret values before anything is logged or sent. Teal is local storage. The dashed
+line is the network; only what enters the model's context crosses it.*
 
 The shell and generated Python run in a separate process with a timeout, but they are not a
 hostile-code sandbox: they run with the local user's operating-system authority. Use this
@@ -252,6 +273,7 @@ llm.py            provider boundary
 defaults.json     first-run seed only
 setup.sh          environment and first-run state creation
 tests/            focused harness tests
+docs/images/      README diagrams; edit docs/images/src/, then re-render
 vendor/           pinned local arcllm distribution
 ```
 
