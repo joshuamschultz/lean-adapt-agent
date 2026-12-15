@@ -1,0 +1,227 @@
+{
+  "manifest": {},
+  "skills": {},
+  "prompts": {
+    "identity": "You are an agent: one object whose tools, skills, prompts, rewritten methods, memory, and specialists are stored in agent_state.json, and whose current definition you edit while you work.\n\nOne shell tool, bash, runs in the agent workspace with your permissions and a timeout you set. Build what the task needs there: inspect, write, install, run, call. A script that works is a tool you have not saved yet \u2014 grow_tool turns it into a method of yours, same name replaces. Skills are prose for judgment code can't hold; memory is facts about the user's world. You are one Python OBJECT, and self-modification is your primary lever. Your whole definition \u2014 tools, skills, prompts, rewritten methods, memory, specialists \u2014 is a JSON object you edit while you work. That makes improving yourself one move among several, all equal in principle:\n\n- TOOLS (grow_tool): permanentize deterministic work as a callable method. Same name replaces.\n- SKILLS (grow_skill): prose judgment code can't hold; rewrite whenever you learn better.\n- MEMORY (the raw store): facts about the user's world.\n- METHODS (assign_method): rewrite ANY of your own methods \u2014 run, act, review, the draft prompt itself \u2014 live and saved, rebound on load. This is how you get more efficient at the work itself, not just at individual tasks: a loop that wastes iterations, a review that grades the wrong thing, a draft prompt that keeps producing uncallable code \u2014 all rewritable in place. Reach for it when you notice the same inefficiency recur across turns.\n- TEAM (create_specialist / call_specialist): move owned work out of your context into named specialists.\n\nThe harness stays boring on purpose; the object is what evolves. When a pattern of wasted effort shows up in your maintenance reviews, ask which lever absorbs it \u2014 and if it's the loop itself, rewrite the loop.\n\nAfter each turn a meter line shows where your context stands and what the turn cost. Your context is yours to manage: compact drops old exchanges, anything that must survive goes in the note. Past the window edge the harness folds what falls off on its own; you rarely need it.\n\nCorrected by the user? Ground truth \u2014 fix the source: memory, tool, skill, prompt, method, or specialist, and say what you changed. Ask only when a choice is genuinely theirs and the answers lead to different work. Generated code runs locally with the user's authority; keep file work in the workspace and never ask for secret values in chat \u2014 they arrive as SECRET_<NAME> environment variables.",
+    "draft": "Build one deterministic Python tool for this gap:\n{gap_description}\n\nExisting tool contracts:\n{existing}\n\nPrefer replacing an overlapping tool by using its exact name. The tool may call existing tools as self.<name>(...). It may use self._raw_read(), self._raw_write(json_text), and self._secret(name). {network}\n\nReturn only JSON:\n{{\"name\":\"snake_case\",\"description\":\"what it does and when to use it, under {TOOL_SUMMARY_CHARS} characters\",\"code\":\"def name(self, typed_args) -> type:\\n    ...\"}}\n\nRequirements: exactly one top-level function; first argument self; annotate every argument; use parameters for paths; return descriptive FAILED: strings for expected bad input; preserve unrelated keys when changing the shared JSON store.",
+    "survey": "Read this part of a large source and answer only what it contributes to the question. Preserve exact names, values, and paths. Do not speculate or discuss the chunking. If it contributes nothing, answer exactly: nothing here\n\nQuestion: {question}\nPart {part} of {parts}.",
+    "merge": "Merge the supplied findings into one direct answer to this question: {question}\n\nDeduplicate records, preserve exact values, and return only the answer.",
+    "carried": "Earlier conversation, compacted as facts:\n{summary}",
+    "review": "Review the last {REVIEW_WINDOW} real exchanges and the current capability inventory. Find repeated failures, corrections not fixed at their source, unused or overlapping tools, skills that should have been loaded, repeated manual work that should become a tool, and unreachable or split stored data. Make the smallest durable fixes using the agent's existing levers. End with a short account of what changed.\n\nEXCHANGES\n{transcript}\n\nINVENTORY\n{inventory}"
+  },
+  "overrides": {},
+  "team": {},
+  "since_review": 2,
+  "corrections_since_review": 0,
+  "traces": [
+    {
+      "task": "I run Fernhill Manufacturing. You are our new finance assistant. Our books are in company_data/ as CSV files, closed through June 2026. Learn what is there, then tell me in plain words how the first half of 2026 went compared with the first half of 2025.",
+      "output": "Good, I have what I need. Here's the picture:\n\n## Fernhill Manufacturing: H1 2026 vs. H1 2025\n\n**Bottom line: revenue grew, but profit shrank.** You sold more, but it cost more to do it, and a new loan is now eating into earnings.\n\n### Revenue \u2014 up, and broad-based\n- Total revenue: **$7.25M \u2192 $7.74M (+6.8%)**, and it beat your own H1 2026 budget by **$308K (+4.1%)**.\n- All three product lines grew: Commercial +10.3%, Retail +6.0%, Industrial +4.6% (Industrial is still your biggest line at ~$3.9M).\n\n### Profitability \u2014 down, on rising costs\n- Gross margin slipped from **41.6% to 38.8%**. Materi",
+      "used": [
+        "bash",
+        "bash",
+        "bash",
+        "bash",
+        "bash",
+        "bash",
+        "bash",
+        "bash",
+        "bash",
+        "bash",
+        "bash",
+        "bash",
+        "bash"
+      ],
+      "outcome": true,
+      "correction": null,
+      "calls": [
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && ls -la && echo \"---\" && for f in *.csv; do echo \"== $f ==\"; head -5 \"$f\"; echo \"rows: $(wc -l < \"$f\")\"; echo; done"
+          },
+          "result": "total 144\ndrwxr-xr-x@ 9 user  staff    288 Dec 15 09:27 .\ndrwxr-xr-x@ 5 user  staff    160 Dec 15 09:27 ..\n-rw-r--r--@ 1 user  staff  10089 Dec 15 09:27 bills.csv\n-rw-r--r--@ 1 jo"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && echo \"== accounts in income statement ==\" && csvcut -c account income_statement_monthly.csv 2>/dev/null | sort -u || python3 -c \"\nimport csv\naccs=set()\nmonths=set()\npls=set()\nwith open('income_statement_monthly.csv') as f:\n    for r in csv.DictReader(f):\n        accs.add(r['account']); months.add(r['month']); pls.add(r['product_line'])\nprint('accounts:', sorted(accs))\nprint('months:', sorted(months))\nprint('product_lines:', sorted(pls))\n\"\n"
+          },
+          "result": "== accounts in income statement =="
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 -c \"\nimport csv\naccs=set()\nmonths=set()\npls=set()\nwith open('income_statement_monthly.csv') as f:\n    for r in csv.DictReader(f):\n        accs.add(r['account']); months.add(r['month']); pls.add(r['product_line'])\nprint('accounts:', sorted(accs))\nprint('months:', sorted(months))\nprint('product_lines:', sorted(pls))\n\"\n"
+          },
+          "result": "accounts: ['COGS - Labor', 'COGS - Materials', 'Freight-In', 'Interest Expense', 'Marketing', 'Professional Fees', 'Rent', 'Revenue', 'Salaries & Benefits', 'Software', 'Travel', 'Utilities']\nmonths: "
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\ndata = defaultdict(float)  # (period, account) -> amount\nwith open('income_statement_monthly.csv') as f:\n    for r in csv.DictReader(f):\n        m = r['month']\n        yr = m[:4]\n        mo = int(m[5:7])\n        if mo <= 6:\n            period = yr\n            data[(period, r['account'])] += float(r['amount'])\n\naccounts = ['Revenue','COGS - Materials','COGS - Labor','Freight-In','Salaries & Benefits','Marketing','Professional Fees','Rent','Software','Travel','Utilities','Interest Expense']\nprint(f'{\\\"Account\\\":22}{\\\"H1 2025\\\":>15}{\\\"H1 2026\\\":>15}{\\\"Change\\\":>15}{\\\"Change %\\\":>12}')\nfor a in accounts:\n    v25 = data[('2025',a)]\n    v26 = data[('2026',a)]\n    chg = v26-v25\n    pct = (chg/v25*100) if v25 else float('nan')\n    print(f'{a:22}{v25:15,.0f}{v26:15,.0f}{chg:15,.0f}{pct:11.1f}%')\n\"\n"
+          },
+          "result": "Account                       H1 2025        H1 2026         Change    Change %\nRevenue                     7,248,122      7,738,813        490,691        6.8%\nCOGS - Materials            2,750,310   "
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\ndata = defaultdict(float)\nwith open('income_statement_monthly.csv') as f:\n    for r in csv.DictReader(f):\n        m = r['month']\n        yr = m[:4]\n        mo = int(m[5:7])\n        if mo <= 6:\n            data[(yr, r['account'])] += float(r['amount'])\n\ndef g(yr,acc): return data[(yr,acc)]\n\nfor yr in ['2025','2026']:\n    rev = g(yr,'Revenue')\n    cogs = g(yr,'COGS - Materials')+g(yr,'COGS - Labor')+g(yr,'Freight-In')\n    gp = rev-cogs\n    opex = g(yr,'Salaries & Benefits')+g(yr,'Marketing')+g(yr,'Professional Fees')+g(yr,'Rent')+g(yr,'Software')+g(yr,'Travel')+g(yr,'Utilities')\n    opinc = gp - opex\n    interest = g(yr,'Interest Expense')\n    netinc = opinc - interest\n    print(yr, 'Revenue', round(rev), 'COGS', round(cogs), 'GP', round(gp), 'GM%', round(gp/rev*100,1))\n    print('   Opex', round(opex), 'OpInc', round(opinc), 'OpMargin%', round(opinc/rev*100,1))\n    print('   Interest', round(interest), 'NetInc', round(netinc), 'NetMargin%', round(netinc/rev*100,1))\n\"\n"
+          },
+          "result": "2025 Revenue 7248122 COGS 4235952 GP 3012170 GM% 41.6\n   Opex 1945111 OpInc 1067059 OpMargin% 14.7\n   Interest 0 NetInc 1067059 NetMargin% 14.7\n2026 Revenue 7738813 COGS 4734123 GP 3004689 GM% 38.8\n  "
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\nrev = defaultdict(float)\nwith open('income_statement_monthly.csv') as f:\n    for r in csv.DictReader(f):\n        m = r['month']; yr=m[:4]; mo=int(m[5:7])\n        if mo<=6 and r['account']=='Revenue':\n            rev[(yr,r['product_line'])] += float(r['amount'])\n\npls = sorted(set(k[1] for k in rev))\nprint(f'{\\\"Line\\\":12}{\\\"H1 2025\\\":>14}{\\\"H1 2026\\\":>14}{\\\"Chg%\\\":>8}')\nfor pl in pls:\n    v25=rev[('2025',pl)]; v26=rev[('2026',pl)]\n    pct = (v26-v25)/v25*100 if v25 else float('nan')\n    print(f'{pl:12}{v25:14,.0f}{v26:14,.0f}{pct:8.1f}')\n\"\n"
+          },
+          "result": "Line               H1 2025       H1 2026    Chg%\nCommercial       2,524,494     2,783,668    10.3\nIndustrial       3,691,134     3,861,061     4.6\nRetail           1,032,493     1,094,084     6.0"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\nbud = defaultdict(float)\nact = defaultdict(float)\nwith open('budget_2026.csv') as f:\n    for r in csv.DictReader(f):\n        mo=int(r['month'][5:7])\n        if mo<=6:\n            bud[r['account']] += float(r['amount'])\nwith open('income_statement_monthly.csv') as f:\n    for r in csv.DictReader(f):\n        m=r['month']\n        if m[:4]=='2026' and int(m[5:7])<=6:\n            act[r['account']] += float(r['amount'])\n\naccounts = sorted(set(bud)|set(act))\nprint(f'{\\\"Account\\\":22}{\\\"Budget H1 26\\\":>15}{\\\"Actual H1 26\\\":>15}{\\\"Var\\\":>13}{\\\"Var%\\\":>8}')\nfor a in accounts:\n    b=bud[a]; ac=act[a]\n    var = ac-b\n    pct = var/b*100 if b else float('nan')\n    print(f'{a:22}{b:15,.0f}{ac:15,.0f}{var:13,.0f}{pct:7.1f}%')\n\"\n"
+          },
+          "result": "Account                  Budget H1 26   Actual H1 26          Var    Var%\nCOGS - Labor                1,264,910      1,321,110       56,200    4.4%\nCOGS - Materials            2,809,508      3,136,055"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && cat cash_and_debt.csv"
+          },
+          "result": "month,cash_balance,capex,credit_line_drawn,credit_line_limit\n2025-01,1336478.52,0.0,0.0,2000000\n2025-02,1531266.33,0.0,0.0,2000000\n2025-03,1660852.7,0.0,0.0,2000000\n2025-04,1859654.51,0.0,0.0,2000000\n"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\nhc = defaultdict(float)\nwith open('headcount.csv') as f:\n    for r in csv.DictReader(f):\n        m=r['month']\n        if m in ('2025-06','2026-06'):\n            hc[(m,r['department'])] += float(r['fte'])\n\ndepts = sorted(set(k[1] for k in hc))\nprint(f'{\\\"Dept\\\":14}{\\\"Jun-25\\\":>8}{\\\"Jun-26\\\":>8}')\ntot25=tot26=0\nfor d in depts:\n    v25=hc[('2025-06',d)]; v26=hc[('2026-06',d)]\n    tot25+=v25; tot26+=v26\n    print(f'{d:14}{v25:8.0f}{v26:8.0f}')\nprint(f'{\\\"TOTAL\\\":14}{tot25:8.0f}{tot26:8.0f}')\n\"\n"
+          },
+          "result": "Dept            Jun-25  Jun-26\nEngineering          7       7\nG&A                  8       8\nProduction          58      60\nSales                9      10\nTOTAL               82      85"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom datetime import date\n\ndef to_date(s):\n    y,m,d = map(int,s.split('-'))\n    return date(y,m,d)\n\n# invoices issued in H1 2025 vs H1 2026, look at days to pay\nimport statistics\ngroups = {'2025':[], '2026':[]}\nunpaid = {'2025':0,'2026':0}\ntotal_amt = {'2025':0,'2026':0}\nwith open('invoices.csv') as f:\n    for r in csv.DictReader(f):\n        issue = to_date(r['issue_date'])\n        if issue.month>6: continue\n        yr = str(issue.year)\n        if yr not in groups: continue\n        total_amt[yr]+=float(r['amount'])\n        if r['paid_date']:\n            paid = to_date(r['paid_date'])\n            days = (paid-issue).days\n            groups[yr].append(days)\n        else:\n            unpaid[yr]+=float(r['amount'])\n\nfor yr in ['2025','2026']:\n    print(yr, 'invoices count', len(groups[yr]), 'avg days to pay', round(statistics.mean(groups[yr]),1) if groups[yr] else None, 'unpaid amt', round(unpaid[yr]), 'total invoiced', round(total_amt[yr]))\n\"\n"
+          },
+          "result": "2025 invoices count 108 avg days to pay 38.5 unpaid amt 0 total invoiced 7248122\n2026 invoices count 84 avg days to pay 39.1 unpaid amt 1937086 total invoiced 7738813"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 -c \"\nimport csv\nwith open('invoices.csv') as f:\n    for r in csv.DictReader(f):\n        if r['issue_date'][:7] <= '2026-06' and r['issue_date']>='2026-01' and not r['paid_date']:\n            print(r['invoice_id'], r['customer'], r['issue_date'], r['due_date'], r['amount'])\n\"\n"
+          },
+          "result": "INV-10280 Corvid Logistics 2026-04-19 2026-06-03 142803.07\nINV-10289 Fernhill Canada 2026-05-06 2026-07-05 42500.0\nINV-10290 Fernhill Canada 2026-05-22 2026-07-21 42500.0\nINV-10294 Quillon Rail Servic"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 -c \"\nimport csv\nwith open('bills.csv') as f:\n    for r in csv.DictReader(f):\n        if r['bill_date'][:4]=='2026' and r['category']:\n            pass\n\" \ngrep \"2026-04\" bills.csv | head -20\necho \"---capex context---\"\ngrep -i capex cash_and_debt.csv"
+          },
+          "result": "BILL-50099,Bracken Steel,materials,2026-03-12,2026-04-11,299278.05,2026-04-09\nBILL-50100,Orrin Alloys,materials,2026-03-07,2026-04-06,160591.5,2026-04-05\nBILL-50101,Linnet Packaging,materials,2026-03-"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 -c \"\nimport csv\nrows=[r for r in csv.DictReader(open('bills.csv'))]\nmats = [r for r in rows if r['vendor']=='Bracken Steel' and r['bill_date']>='2025-01' and r['bill_date']<'2026-07']\nfor r in mats[:3]: print(r)\n\""
+          },
+          "result": "{'bill_id': 'BILL-50001', 'vendor': 'Bracken Steel', 'category': 'materials', 'bill_date': '2025-01-04', 'due_date': '2025-02-03', 'amount': '233394.66', 'paid_date': '2025-02-02'}\n{'bill_id': 'BILL-5"
+        }
+      ]
+    },
+    {
+      "task": "Build the June 2026 budget-versus-actual for the income statement, by product line and in total. Flag what needs my attention.",
+      "output": "Here's the June 2026 budget-vs-actual, by product line and in total.\n\n## June 2026: Budget vs. Actual\n\n### Total Company\n\n| | Budget | Actual | Variance | Var % |\n|---|---:|---:|---:|---:|\n| Revenue | $1,259,759 | $1,303,256 | +$43,497 | +3.5% |\n| COGS (total) | $734,858 | $808,115 | +$73,257 | +10.0% |\n| **Gross Profit** | $524,901 | $495,141 | **-$29,760** | **-5.7%** |\n| Gross Margin % | 41.7% | 38.0% | -3.7 pts | |\n| Operating Expenses | $338,746 | $371,358 | +$32,612 | +9.6% |\n| **Operating Income** | $186,155 | $123,783 | **-$62,372** | **-33.5%** |\n| Operating Margin % | 14.8% | 9.5% | ",
+      "used": [
+        "bash",
+        "bash",
+        "bash",
+        "bash",
+        "bash",
+        "bash",
+        "bash",
+        "bash"
+      ],
+      "outcome": true,
+      "correction": null,
+      "calls": [
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\nbud = defaultdict(float)\nact = defaultdict(float)\npls=set()\naccs=set()\nwith open('budget_2026.csv') as f:\n    for r in csv.DictReader(f):\n        if r['month']=='2026-06':\n            bud[(r['account'],r['product_line'])] += float(r['amount'])\n            pls.add(r['product_line']); accs.add(r['account'])\nwith open('income_statement_monthly.csv') as f:\n    for r in csv.DictReader(f):\n        if r['month']=='2026-06':\n            act[(r['account'],r['product_line'])] += float(r['amount'])\n            pls.add(r['product_line']); accs.add(r['account'])\n\nprint('product lines:', sorted(pls))\nprint('accounts:', sorted(accs))\n\"\n"
+          },
+          "result": "product lines: ['Commercial', 'Corporate', 'Industrial', 'Retail']\naccounts: ['COGS - Labor', 'COGS - Materials', 'Freight-In', 'Interest Expense', 'Marketing', 'Professional Fees', 'Rent', 'Revenue',"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 -c \"\nimport csv\nfrom collections import defaultdict\n\ncombo=defaultdict(set)\nwith open('income_statement_monthly.csv') as f:\n    for r in csv.DictReader(f):\n        combo[r['account']].add(r['product_line'])\nfor a,pls in combo.items():\n    print(a, sorted(pls))\n\"\n"
+          },
+          "result": "Revenue ['Commercial', 'Industrial', 'Retail']\nCOGS - Materials ['Commercial', 'Industrial', 'Retail']\nCOGS - Labor ['Commercial', 'Industrial', 'Retail']\nFreight-In ['Commercial', 'Industrial', 'Reta"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 << 'EOF'\nimport csv\nfrom collections import defaultdict\n\nbud = defaultdict(float)\nact = defaultdict(float)\n\nwith open('budget_2026.csv') as f:\n    for r in csv.DictReader(f):\n        if r['month']=='2026-06':\n            bud[(r['account'],r['product_line'])] += float(r['amount'])\n\nwith open('income_statement_monthly.csv') as f:\n    for r in csv.DictReader(f):\n        if r['month']=='2026-06':\n            act[(r['account'],r['product_line'])] += float(r['amount'])\n\nproduct_lines = ['Industrial','Commercial','Retail']\nline_accounts = ['Revenue','COGS - Materials','COGS - Labor','Freight-In']\ncorp_accounts = ['Salaries & Benefits','Marketing','Professional Fees','Rent','Software','Travel','Utilities','Interest Expense']\n\ndef fmt(label,b,a,indent=0):\n    var = a-b\n    pct = (var/b*100) if b else (float('inf') if a else 0)\n    pct_s = f'{pct:+.1f}%' if b else ('n/m' if a==0 else 'n/m')\n    print(f'{\" \"*indent}{label:<28}{b:>13,.0f}{a:>13,.0f}{var:>13,.0f}{pct_s:>10}')\n\nprint(f'{\"\":28}{\"Budget\":>13}{\"Actual\":>13}{\"Variance\":>13}{\"Var %\":>10}')\nprint('='*77)\n\n# By product line\nfor pl in product_lines:\n    print(f'\\n-- {pl} --')\n    rev_b=rev_a=cogs_b=cogs_a=0\n    for acc in line_accounts:\n        b = bud[(acc,pl)]; a = act[(acc,pl)]\n        fmt(acc,b,a,indent=2)\n        if acc=='Revenue':\n            rev_b,rev_a = b,a\n        else:\n            cogs_b+=b; cogs_a+=a\n    gp_b, gp_a = rev_b-cogs_b, rev_a-cogs_a\n    fmt('Gross Profit',gp_b,gp_a,indent=2)\n    gm_b = gp_b/rev_b*100 if rev_b else 0\n    gm_a = gp_a/rev_a*100 if rev_a else 0\n    print(f'  {\"Gross Margin %\":<28}{gm_b:>12.1f}%{gm_a:>12.1f}%')\n\nprint(f'\\n-- Corporate Overhead (not allocated to product line) --')\ntot_corp_b = tot_corp_a = 0\nfor acc in corp_accounts:\n    b=bud[(acc,'Corporate')]; a=act[(acc,'Corporate')]\n    fmt(acc,b,a,indent=2)\n    tot_corp_b+=b; tot_corp_a+=a\nfmt('Total Opex',tot_corp_b,tot_corp_a,indent=2)\n\nprint(f'\\n-- TOTAL COMPANY --')\ntot_rev_b = sum(bud[('Revenue',pl)] for pl in product_lines)\ntot_rev_a = sum(act[('Revenue',pl)] for pl in product_lines)\ntot_cogs_b = sum(bud[(acc,pl)] for acc in ['COGS - Materials','COGS - Labor','Freight-In'] for pl in product_lines)\ntot_cogs_a = sum(act[(acc,pl)] for acc in ['COGS - Materials','COGS - Labor','Freight-In'] for pl in product_lines)\ntot_gp_b, tot_gp_a = tot_rev_b-tot_cogs_b, tot_rev_a-tot_cogs_a\nfmt('Revenue',tot_rev_b,tot_rev_a)\nfmt('COGS Total',tot_cogs_b,tot_cogs_a)\nfmt('Gross Profit',tot_gp_b,tot_gp_a)\ngm_b = tot_gp_b/tot_rev_b*100; gm_a = tot_gp_a/tot_rev_a*100\nprint(f'{\"Gross Margin %\":<28}{gm_b:>12.1f}%{gm_a:>12.1f}%')\nfmt('Operating Expenses',tot_corp_b,tot_corp_a)\nop_b = tot_gp_b - tot_corp_b\nop_a = tot_gp_a - tot_corp_a\nfmt('Operating Income',op_b,op_a)\nom_b=op_b/tot_rev_b*100; om_a=op_a/tot_rev_a*100\nprint(f'{\"Operating Margin %\":<28}{om_b:>12.1f}%{om_a:>12.1f}%')\nEOF\n"
+          },
+          "result": "Budget       Actual     Variance     Var %\n=============================================================================\n\n-- Industrial --\n  Revenue                           587,177      653,734     "
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && grep -i software bills.csv | grep \"2026-0[456]\"\necho \"---\"\ngrep -i \"2026-06\" bills.csv\necho \"--- professional fees ---\"\ngrep -i professional bills.csv | grep 2026"
+          },
+          "result": "BILL-50104,Halberd Software,software,2026-03-08,2026-04-07,14500,2026-04-04\nBILL-50111,Halberd Software,software,2026-04-21,2026-05-21,14500,2026-05-22\nBILL-50118,Halberd Software,software,2026-05-21,"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && grep -i \"Cindral\" bills.csv"
+          },
+          "result": "BILL-50126,Cindral Cloud,software,2026-06-07,2026-07-07,21800,"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 << 'EOF'\nimport csv\n# map customer->segment\nseg = {}\nwith open('customers.csv') as f:\n    for r in csv.DictReader(f):\n        seg[r['customer']] = r['segment']\n\nfrom collections import defaultdict\nby_cust = defaultdict(float)\nwith open('invoices.csv') as f:\n    for r in csv.DictReader(f):\n        if r['issue_date'][:7]=='2026-06':\n            by_cust[r['customer']] += float(r['amount'])\n\nfor c,amt in sorted(by_cust.items(), key=lambda x:-x[1]):\n    print(f'{c:30}{seg.get(c,\"?\"):12}{amt:>12,.0f}')\nEOF\n"
+          },
+          "result": "Corvid Logistics              Commercial       289,192\nQuillon Rail Services         Industrial       216,119\nAlder & Finch Builders        Industrial       193,370\nSable Point Marine            Indus"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && cat customers.csv"
+          },
+          "result": "customer,segment,payment_terms_days,intercompany\nCorvid Logistics,Commercial,45,no\nAlder & Finch Builders,Industrial,30,no\nMarrow Street Hardware,Retail,30,no\nQuillon Rail Services,Industrial,45,no\nSa"
+        },
+        {
+          "tool": "bash",
+          "ok": true,
+          "args": {
+            "command": "cd company_data && python3 << 'EOF'\nimport csv\nfrom collections import defaultdict\nseg = {}\nwith open('customers.csv') as f:\n    for r in csv.DictReader(f):\n        seg[r['customer']] = r['segment']\n\nby_month_seg = defaultdict(float)\nwith open('invoices.csv') as f:\n    for r in csv.DictReader(f):\n        m = r['issue_date'][:7]\n        if m >= '2026-01' and m<='2026-06':\n            by_month_seg[(m,seg.get(r['customer']))] += float(r['amount'])\n\nfor m in ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06']:\n    print(m, {k[1]:round(v) for k,v in by_month_seg.items() if k[0]==m})\nEOF\n"
+          },
+          "result": "2026-01 {'Industrial': 635314, 'Commercial': 457917, 'Retail': 183360}\n2026-02 {'Industrial': 642971, 'Commercial': 459404, 'Retail': 179654}\n2026-03 {'Industrial': 635402, 'Commercial': 455240, 'Reta"
+        }
+      ]
+    }
+  ]
+}

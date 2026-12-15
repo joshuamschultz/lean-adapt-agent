@@ -13,6 +13,10 @@ The implementation deliberately avoids an agent framework. `SelfBuildingAgent` o
 tools, skills, prompts, memory, specialists, conversation, and maintenance loop. Its current
 definition is one JSON snapshot that it can edit while it works.
 
+**See it work:** [examples/cfo](examples/cfo/) is a recorded run. A fresh agent learns a
+fictional manufacturer's books, takes three corrections, writes its own tools, and gets a
+month-end report down to two tool calls.
+
 ## Quickstart
 
 Requires Python 3.11+.
@@ -274,6 +278,7 @@ defaults.json     first-run seed only
 setup.sh          environment and first-run state creation
 tests/            focused harness tests
 docs/images/      README diagrams; edit docs/images/src/, then re-render
+examples/cfo/     a recorded walkthrough: data, runner, results
 vendor/           pinned local arcllm distribution
 ```
 

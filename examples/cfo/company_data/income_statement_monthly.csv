@@ -1,0 +1,401 @@
+month,account,product_line,amount
+2025-01,Revenue,Industrial,609350.12
+2025-01,COGS - Materials,Industrial,239109.09
+2025-01,COGS - Labor,Industrial,108696.0
+2025-01,Freight-In,Industrial,20146.62
+2025-01,Revenue,Commercial,415817.19
+2025-01,COGS - Materials,Commercial,154939.79
+2025-01,COGS - Labor,Commercial,71797.83
+2025-01,Freight-In,Commercial,13351.3
+2025-01,Revenue,Retail,169203.6
+2025-01,COGS - Materials,Retail,54787.0
+2025-01,COGS - Labor,Retail,23421.9
+2025-01,Freight-In,Retail,5928.47
+2025-01,Salaries & Benefits,Corporate,210000.0
+2025-01,Rent,Corporate,38000.0
+2025-01,Software,Corporate,14500.0
+2025-01,Marketing,Corporate,20591.06
+2025-01,Travel,Corporate,7915.82
+2025-01,Professional Fees,Corporate,17438.89
+2025-01,Utilities,Corporate,11098.87
+2025-01,Interest Expense,Corporate,0.0
+2025-02,Revenue,Industrial,599345.41
+2025-02,COGS - Materials,Industrial,240594.18
+2025-02,COGS - Labor,Industrial,109217.46
+2025-02,Freight-In,Industrial,18906.65
+2025-02,Revenue,Commercial,421280.86
+2025-02,COGS - Materials,Commercial,157109.31
+2025-02,COGS - Labor,Commercial,71160.11
+2025-02,Freight-In,Commercial,13728.85
+2025-02,Revenue,Retail,175362.23
+2025-02,COGS - Materials,Retail,57491.29
+2025-02,COGS - Labor,Retail,24150.78
+2025-02,Freight-In,Retail,5642.63
+2025-02,Salaries & Benefits,Corporate,210840.0
+2025-02,Rent,Corporate,38000.0
+2025-02,Software,Corporate,14500.0
+2025-02,Marketing,Corporate,26501.96
+2025-02,Travel,Corporate,9373.41
+2025-02,Professional Fees,Corporate,18948.43
+2025-02,Utilities,Corporate,11505.41
+2025-02,Interest Expense,Corporate,0.0
+2025-03,Revenue,Industrial,612402.64
+2025-03,COGS - Materials,Industrial,249596.85
+2025-03,COGS - Labor,Industrial,109696.9
+2025-03,Freight-In,Industrial,21657.18
+2025-03,Revenue,Commercial,425663.08
+2025-03,COGS - Materials,Commercial,158241.99
+2025-03,COGS - Labor,Commercial,73409.69
+2025-03,Freight-In,Commercial,15128.69
+2025-03,Revenue,Retail,173466.08
+2025-03,COGS - Materials,Retail,56203.86
+2025-03,COGS - Labor,Retail,24020.93
+2025-03,Freight-In,Retail,5815.57
+2025-03,Salaries & Benefits,Corporate,211683.36
+2025-03,Rent,Corporate,38000.0
+2025-03,Software,Corporate,14500.0
+2025-03,Marketing,Corporate,20974.5
+2025-03,Travel,Corporate,8038.05
+2025-03,Professional Fees,Corporate,12169.61
+2025-03,Utilities,Corporate,10511.54
+2025-03,Interest Expense,Corporate,0.0
+2025-04,Revenue,Industrial,618726.29
+2025-04,COGS - Materials,Industrial,246152.4
+2025-04,COGS - Labor,Industrial,110792.41
+2025-04,Freight-In,Industrial,20397.27
+2025-04,Revenue,Commercial,415281.41
+2025-04,COGS - Materials,Commercial,156337.87
+2025-04,COGS - Labor,Commercial,71015.88
+2025-04,Freight-In,Commercial,14852.09
+2025-04,Revenue,Retail,168653.37
+2025-04,COGS - Materials,Retail,56165.7
+2025-04,COGS - Labor,Retail,23293.57
+2025-04,Freight-In,Retail,5760.56
+2025-04,Salaries & Benefits,Corporate,212530.09
+2025-04,Rent,Corporate,38000.0
+2025-04,Software,Corporate,14500.0
+2025-04,Marketing,Corporate,27524.57
+2025-04,Travel,Corporate,9504.0
+2025-04,Professional Fees,Corporate,16546.72
+2025-04,Utilities,Corporate,11406.15
+2025-04,Interest Expense,Corporate,0.0
+2025-05,Revenue,Industrial,628548.8
+2025-05,COGS - Materials,Industrial,254195.19
+2025-05,COGS - Labor,Industrial,111912.58
+2025-05,Freight-In,Industrial,19940.52
+2025-05,Revenue,Commercial,420254.95
+2025-05,COGS - Materials,Commercial,154049.73
+2025-05,COGS - Labor,Commercial,70617.41
+2025-05,Freight-In,Commercial,16011.87
+2025-05,Revenue,Retail,176637.11
+2025-05,COGS - Materials,Retail,57858.15
+2025-05,COGS - Labor,Retail,24882.95
+2025-05,Freight-In,Retail,6053.25
+2025-05,Salaries & Benefits,Corporate,213380.21
+2025-05,Rent,Corporate,38000.0
+2025-05,Software,Corporate,14500.0
+2025-05,Marketing,Corporate,26984.74
+2025-05,Travel,Corporate,8851.87
+2025-05,Professional Fees,Corporate,13742.85
+2025-05,Utilities,Corporate,10442.58
+2025-05,Interest Expense,Corporate,0.0
+2025-06,Revenue,Industrial,622761.15
+2025-06,COGS - Materials,Industrial,246740.37
+2025-06,COGS - Labor,Industrial,112476.28
+2025-06,Freight-In,Industrial,23530.88
+2025-06,Revenue,Commercial,426196.97
+2025-06,COGS - Materials,Commercial,155922.43
+2025-06,COGS - Labor,Commercial,73895.42
+2025-06,Freight-In,Commercial,14945.31
+2025-06,Revenue,Retail,169170.46
+2025-06,COGS - Materials,Retail,54814.94
+2025-06,COGS - Labor,Retail,23314.06
+2025-06,Freight-In,Retail,6071.89
+2025-06,Salaries & Benefits,Corporate,214233.73
+2025-06,Rent,Corporate,38000.0
+2025-06,Software,Corporate,14500.0
+2025-06,Marketing,Corporate,26102.97
+2025-06,Travel,Corporate,8719.78
+2025-06,Professional Fees,Corporate,11809.87
+2025-06,Utilities,Corporate,10739.56
+2025-06,Interest Expense,Corporate,0.0
+2025-07,Revenue,Industrial,601194.37
+2025-07,COGS - Materials,Industrial,240757.8
+2025-07,COGS - Labor,Industrial,110254.1
+2025-07,Freight-In,Industrial,22560.09
+2025-07,Revenue,Commercial,419962.88
+2025-07,COGS - Materials,Commercial,156758.15
+2025-07,COGS - Labor,Commercial,71912.61
+2025-07,Freight-In,Commercial,14807.38
+2025-07,Revenue,Retail,171684.98
+2025-07,COGS - Materials,Retail,56975.5
+2025-07,COGS - Labor,Retail,23662.43
+2025-07,Freight-In,Retail,5930.58
+2025-07,Salaries & Benefits,Corporate,215090.67
+2025-07,Rent,Corporate,38000.0
+2025-07,Software,Corporate,14500.0
+2025-07,Marketing,Corporate,23666.81
+2025-07,Travel,Corporate,10633.74
+2025-07,Professional Fees,Corporate,19608.19
+2025-07,Utilities,Corporate,10479.46
+2025-07,Interest Expense,Corporate,0.0
+2025-08,Revenue,Industrial,589298.21
+2025-08,COGS - Materials,Industrial,232689.37
+2025-08,COGS - Labor,Industrial,107824.44
+2025-08,Freight-In,Industrial,22153.86
+2025-08,Revenue,Commercial,431258.78
+2025-08,COGS - Materials,Commercial,160452.61
+2025-08,COGS - Labor,Commercial,73633.55
+2025-08,Freight-In,Commercial,14046.04
+2025-08,Revenue,Retail,177570.99
+2025-08,COGS - Materials,Retail,58690.73
+2025-08,COGS - Labor,Retail,25137.0
+2025-08,Freight-In,Retail,6252.71
+2025-08,Salaries & Benefits,Corporate,215951.03
+2025-08,Rent,Corporate,38000.0
+2025-08,Software,Corporate,14500.0
+2025-08,Marketing,Corporate,20404.12
+2025-08,Travel,Corporate,8366.96
+2025-08,Professional Fees,Corporate,11386.98
+2025-08,Utilities,Corporate,11944.02
+2025-08,Interest Expense,Corporate,0.0
+2025-09,Revenue,Industrial,642885.85
+2025-09,COGS - Materials,Industrial,260565.91
+2025-09,COGS - Labor,Industrial,114828.48
+2025-09,Freight-In,Industrial,20511.58
+2025-09,Revenue,Commercial,450456.85
+2025-09,COGS - Materials,Commercial,169648.74
+2025-09,COGS - Labor,Commercial,75308.48
+2025-09,Freight-In,Commercial,15721.81
+2025-09,Revenue,Retail,170980.15
+2025-09,COGS - Materials,Retail,57011.61
+2025-09,COGS - Labor,Retail,24191.75
+2025-09,Freight-In,Retail,5539.54
+2025-09,Salaries & Benefits,Corporate,216814.84
+2025-09,Rent,Corporate,38000.0
+2025-09,Software,Corporate,14500.0
+2025-09,Marketing,Corporate,23822.03
+2025-09,Travel,Corporate,9179.29
+2025-09,Professional Fees,Corporate,13744.54
+2025-09,Utilities,Corporate,11819.35
+2025-09,Interest Expense,Corporate,0.0
+2025-10,Revenue,Industrial,631232.7
+2025-10,COGS - Materials,Industrial,249582.32
+2025-10,COGS - Labor,Industrial,113800.48
+2025-10,Freight-In,Industrial,23109.12
+2025-10,Revenue,Commercial,436461.94
+2025-10,COGS - Materials,Commercial,160274.68
+2025-10,COGS - Labor,Commercial,75668.1
+2025-10,Freight-In,Commercial,15734.08
+2025-10,Revenue,Retail,175564.36
+2025-10,COGS - Materials,Retail,57976.97
+2025-10,COGS - Labor,Retail,24206.4
+2025-10,Freight-In,Retail,5806.42
+2025-10,Salaries & Benefits,Corporate,217682.1
+2025-10,Rent,Corporate,38000.0
+2025-10,Software,Corporate,14500.0
+2025-10,Marketing,Corporate,22834.22
+2025-10,Travel,Corporate,9317.91
+2025-10,Professional Fees,Corporate,13409.1
+2025-10,Utilities,Corporate,10384.48
+2025-10,Interest Expense,Corporate,0.0
+2025-11,Revenue,Industrial,622845.87
+2025-11,COGS - Materials,Industrial,250444.86
+2025-11,COGS - Labor,Industrial,110896.7
+2025-11,Freight-In,Industrial,23567.2
+2025-11,Revenue,Commercial,458107.19
+2025-11,COGS - Materials,Commercial,166590.08
+2025-11,COGS - Labor,Commercial,77062.07
+2025-11,Freight-In,Commercial,16575.62
+2025-11,Revenue,Retail,234751.79
+2025-11,COGS - Materials,Retail,76328.73
+2025-11,COGS - Labor,Retail,33437.78
+2025-11,Freight-In,Retail,8333.06
+2025-11,Salaries & Benefits,Corporate,218552.82
+2025-11,Rent,Corporate,38000.0
+2025-11,Software,Corporate,14500.0
+2025-11,Marketing,Corporate,23803.23
+2025-11,Travel,Corporate,10024.63
+2025-11,Professional Fees,Corporate,18951.97
+2025-11,Utilities,Corporate,10318.9
+2025-11,Interest Expense,Corporate,0.0
+2025-12,Revenue,Industrial,626937.24
+2025-12,COGS - Materials,Industrial,250083.27
+2025-12,COGS - Labor,Industrial,112503.74
+2025-12,Freight-In,Industrial,21798.09
+2025-12,Revenue,Commercial,458685.72
+2025-12,COGS - Materials,Commercial,170890.61
+2025-12,COGS - Labor,Commercial,79486.71
+2025-12,Freight-In,Commercial,14764.6
+2025-12,Revenue,Retail,238401.3
+2025-12,COGS - Materials,Retail,78166.73
+2025-12,COGS - Labor,Retail,33859.03
+2025-12,Freight-In,Retail,7924.6
+2025-12,Salaries & Benefits,Corporate,219427.04
+2025-12,Rent,Corporate,38000.0
+2025-12,Software,Corporate,14500.0
+2025-12,Marketing,Corporate,21769.5
+2025-12,Travel,Corporate,8815.01
+2025-12,Professional Fees,Corporate,15250.06
+2025-12,Utilities,Corporate,10512.8
+2025-12,Interest Expense,Corporate,0.0
+2026-01,Revenue,Industrial,635313.57
+2026-01,COGS - Materials,Industrial,258427.93
+2026-01,COGS - Labor,Industrial,114096.31
+2026-01,Freight-In,Industrial,23842.96
+2026-01,Revenue,Commercial,457917.49
+2026-01,COGS - Materials,Commercial,166383.73
+2026-01,COGS - Labor,Commercial,79400.66
+2026-01,Freight-In,Commercial,17104.22
+2026-01,Revenue,Retail,183360.44
+2026-01,COGS - Materials,Retail,61540.9
+2026-01,COGS - Labor,Retail,26028.51
+2026-01,Freight-In,Retail,5989.32
+2026-01,Salaries & Benefits,Corporate,220304.74
+2026-01,Rent,Corporate,38000.0
+2026-01,Software,Corporate,14500.0
+2026-01,Marketing,Corporate,23896.62
+2026-01,Travel,Corporate,7969.49
+2026-01,Professional Fees,Corporate,15049.99
+2026-01,Utilities,Corporate,10029.0
+2026-01,Interest Expense,Corporate,0.0
+2026-02,Revenue,Industrial,642971.36
+2026-02,COGS - Materials,Industrial,262181.18
+2026-02,COGS - Labor,Industrial,114647.88
+2026-02,Freight-In,Industrial,23782.54
+2026-02,Revenue,Commercial,459404.3
+2026-02,COGS - Materials,Commercial,169456.1
+2026-02,COGS - Labor,Commercial,79527.37
+2026-02,Freight-In,Commercial,17672.35
+2026-02,Revenue,Retail,179654.44
+2026-02,COGS - Materials,Retail,59803.91
+2026-02,COGS - Labor,Retail,24804.32
+2026-02,Freight-In,Retail,6032.25
+2026-02,Salaries & Benefits,Corporate,221185.96
+2026-02,Rent,Corporate,38000.0
+2026-02,Software,Corporate,14500.0
+2026-02,Marketing,Corporate,27374.71
+2026-02,Travel,Corporate,9285.05
+2026-02,Professional Fees,Corporate,16405.07
+2026-02,Utilities,Corporate,11545.55
+2026-02,Interest Expense,Corporate,0.0
+2026-03,Revenue,Industrial,635401.7
+2026-03,COGS - Materials,Industrial,265217.12
+2026-03,COGS - Labor,Industrial,114385.35
+2026-03,Freight-In,Industrial,23807.89
+2026-03,Revenue,Commercial,455240.26
+2026-03,COGS - Materials,Commercial,207567.54
+2026-03,COGS - Labor,Commercial,76091.02
+2026-03,Freight-In,Commercial,14932.23
+2026-03,Revenue,Retail,180796.6
+2026-03,COGS - Materials,Retail,60081.03
+2026-03,COGS - Labor,Retail,25043.43
+2026-03,Freight-In,Retail,5846.82
+2026-03,Salaries & Benefits,Corporate,222070.71
+2026-03,Rent,Corporate,38000.0
+2026-03,Software,Corporate,14500.0
+2026-03,Marketing,Corporate,26810.07
+2026-03,Travel,Corporate,8086.38
+2026-03,Professional Fees,Corporate,16907.38
+2026-03,Utilities,Corporate,11262.64
+2026-03,Interest Expense,Corporate,0.0
+2026-04,Revenue,Industrial,651060.86
+2026-04,COGS - Materials,Industrial,271747.79
+2026-04,COGS - Labor,Industrial,117297.75
+2026-04,Freight-In,Industrial,24768.27
+2026-04,Revenue,Commercial,460655.06
+2026-04,COGS - Materials,Commercial,208018.72
+2026-04,COGS - Labor,Commercial,77492.81
+2026-04,Freight-In,Commercial,15786.88
+2026-04,Revenue,Retail,182349.92
+2026-04,COGS - Materials,Retail,59694.06
+2026-04,COGS - Labor,Retail,25341.28
+2026-04,Freight-In,Retail,6703.74
+2026-04,Salaries & Benefits,Corporate,222958.99
+2026-04,Rent,Corporate,38000.0
+2026-04,Software,Corporate,14500.0
+2026-04,Marketing,Corporate,20922.31
+2026-04,Travel,Corporate,8849.83
+2026-04,Professional Fees,Corporate,20785.16
+2026-04,Utilities,Corporate,12091.41
+2026-04,Interest Expense,Corporate,9400.0
+2026-05,Revenue,Industrial,642578.95
+2026-05,COGS - Materials,Industrial,264245.74
+2026-05,COGS - Labor,Industrial,114577.89
+2026-05,Freight-In,Industrial,24439.09
+2026-05,Revenue,Commercial,484011.02
+2026-05,COGS - Materials,Commercial,219979.12
+2026-05,COGS - Labor,Commercial,81852.45
+2026-05,Freight-In,Commercial,15780.81
+2026-05,Revenue,Retail,184841.3
+2026-05,COGS - Materials,Retail,61494.25
+2026-05,COGS - Labor,Retail,25993.38
+2026-05,Freight-In,Retail,7099.87
+2026-05,Salaries & Benefits,Corporate,223850.83
+2026-05,Rent,Corporate,38000.0
+2026-05,Software,Corporate,14500.0
+2026-05,Marketing,Corporate,25108.63
+2026-05,Travel,Corporate,61000.0
+2026-05,Professional Fees,Corporate,11275.1
+2026-05,Utilities,Corporate,11697.63
+2026-05,Interest Expense,Corporate,9400.0
+2026-06,Revenue,Industrial,653734.5
+2026-06,COGS - Materials,Industrial,273730.92
+2026-06,COGS - Labor,Industrial,119738.2
+2026-06,Freight-In,Industrial,21207.17
+2026-06,Revenue,Commercial,466439.4
+2026-06,COGS - Materials,Commercial,205542.49
+2026-06,COGS - Labor,Commercial,79463.51
+2026-06,Freight-In,Commercial,15582.08
+2026-06,Revenue,Retail,183081.77
+2026-06,COGS - Materials,Retail,60942.88
+2026-06,COGS - Labor,Retail,25327.56
+2026-06,Freight-In,Retail,6579.9
+2026-06,Salaries & Benefits,Corporate,224746.23
+2026-06,Rent,Corporate,38000.0
+2026-06,Software,Corporate,36300.0
+2026-06,Marketing,Corporate,22300.68
+2026-06,Travel,Corporate,8958.71
+2026-06,Professional Fees,Corporate,19891.23
+2026-06,Utilities,Corporate,11761.43
+2026-06,Interest Expense,Corporate,9400.0
+2026-07,Revenue,Industrial,610404.87
+2026-07,COGS - Materials,Industrial,253152.18
+2026-07,COGS - Labor,Industrial,108891.41
+2026-07,Freight-In,Industrial,19242.9
+2026-07,Revenue,Commercial,489590.22
+2026-07,COGS - Materials,Commercial,220391.7
+2026-07,COGS - Labor,Commercial,82437.84
+2026-07,Freight-In,Commercial,17962.39
+2026-07,Revenue,Retail,183231.59
+2026-07,COGS - Materials,Retail,60291.52
+2026-07,COGS - Labor,Retail,25149.3
+2026-07,Freight-In,Retail,5868.3
+2026-07,Salaries & Benefits,Corporate,225645.21
+2026-07,Rent,Corporate,38000.0
+2026-07,Software,Corporate,36300.0
+2026-07,Marketing,Corporate,26758.37
+2026-07,Travel,Corporate,10454.14
+2026-07,Professional Fees,Corporate,16437.67
+2026-07,Utilities,Corporate,11736.11
+2026-07,Interest Expense,Corporate,9400.0
+2026-08,Revenue,Industrial,629493.41
+2026-08,COGS - Materials,Industrial,258183.12
+2026-08,COGS - Labor,Industrial,111620.27
+2026-08,Freight-In,Industrial,21187.37
+2026-08,Revenue,Commercial,497725.69
+2026-08,COGS - Materials,Commercial,225471.21
+2026-08,COGS - Labor,Commercial,85834.18
+2026-08,Freight-In,Commercial,18810.28
+2026-08,Revenue,Retail,180205.59
+2026-08,COGS - Materials,Retail,58872.05
+2026-08,COGS - Labor,Retail,24827.94
+2026-08,Freight-In,Retail,6660.55
+2026-08,Salaries & Benefits,Corporate,226547.79
+2026-08,Rent,Corporate,38000.0
+2026-08,Software,Corporate,36300.0
+2026-08,Marketing,Corporate,26765.77
+2026-08,Travel,Corporate,8662.96
+2026-08,Professional Fees,Corporate,17158.35
+2026-08,Utilities,Corporate,10240.02
+2026-08,Interest Expense,Corporate,9400.0

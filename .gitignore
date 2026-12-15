@@ -19,8 +19,10 @@ agent_state.json
 *agent*.json
 # save-conflict copies written beside the state file
 *.conflict-*
-# example and test agents, with their workspaces
-examples/
+# example and test agents, with their workspaces. An example's README, data
+# and recorded results/ are committed; the live agent it runs is not.
+examples/*/agent_workspace/
+examples/*/agent_state.json*
 example_*/
 test_agent*/
 test_workspace*/
@@ -85,3 +87,5 @@ scratch/
 # --- runtime locks ---------------------------------------------------------
 # one-session lock next to the state file
 *.lock
+# generated page an example diagram script writes
+examples/*/images/src/diagrams.html

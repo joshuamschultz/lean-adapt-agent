@@ -1,0 +1,114 @@
+[
+  {
+    "n": 1,
+    "name": "first-look",
+    "found": {
+      "bracken_price_rise": true,
+      "corvid_slow_paying": false,
+      "intercompany_removed": false,
+      "duplicate_software": true,
+      "may_travel_spike": true,
+      "credit_line_and_interest": true
+    },
+    "score": 4,
+    "of": 6
+  },
+  {
+    "n": 2,
+    "name": "june-variance",
+    "found": {
+      "bracken_price_rise": true,
+      "corvid_slow_paying": false,
+      "intercompany_removed": false,
+      "duplicate_software": true,
+      "may_travel_spike": false,
+      "credit_line_and_interest": true
+    },
+    "score": 3,
+    "of": 6
+  },
+  {
+    "n": 4,
+    "name": "june-working-capital",
+    "found": {
+      "bracken_price_rise": false,
+      "corvid_slow_paying": true,
+      "intercompany_removed": true,
+      "duplicate_software": true,
+      "may_travel_spike": false,
+      "credit_line_and_interest": true
+    },
+    "score": 4,
+    "of": 6
+  },
+  {
+    "n": 6,
+    "name": "june-report",
+    "found": {
+      "bracken_price_rise": true,
+      "corvid_slow_paying": true,
+      "intercompany_removed": true,
+      "duplicate_software": true,
+      "may_travel_spike": false,
+      "credit_line_and_interest": true
+    },
+    "score": 5,
+    "of": 6
+  },
+  {
+    "n": 9,
+    "name": "july-report",
+    "found": {
+      "bracken_price_rise": false,
+      "corvid_slow_paying": true,
+      "intercompany_removed": true,
+      "duplicate_software": true,
+      "may_travel_spike": false,
+      "credit_line_and_interest": true
+    },
+    "score": 4,
+    "of": 6
+  },
+  {
+    "n": 10,
+    "name": "bracken-question",
+    "found": {
+      "bracken_price_rise": true,
+      "corvid_slow_paying": false,
+      "intercompany_removed": false,
+      "duplicate_software": false,
+      "may_travel_spike": false,
+      "credit_line_and_interest": false
+    },
+    "score": 1,
+    "of": 6
+  },
+  {
+    "n": 11,
+    "name": "august-report",
+    "found": {
+      "bracken_price_rise": true,
+      "corvid_slow_paying": true,
+      "intercompany_removed": true,
+      "duplicate_software": true,
+      "may_travel_spike": false,
+      "credit_line_and_interest": true
+    },
+    "score": 5,
+    "of": 6
+  },
+  {
+    "n": 12,
+    "name": "august-fresh-session",
+    "found": {
+      "bracken_price_rise": false,
+      "corvid_slow_paying": true,
+      "intercompany_removed": true,
+      "duplicate_software": true,
+      "may_travel_spike": true,
+      "credit_line_and_interest": true
+    },
+    "score": 5,
+    "of": 6
+  }
+]
