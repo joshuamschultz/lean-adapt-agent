@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/header.svg" alt="simple-agent" width="100%">
+  <img src="assets/header.jpg" alt="simple-agent: one Python object that builds and rewrites its own capabilities" width="100%">
 </p>
 
 # simple-agent
@@ -18,8 +18,8 @@ definition is one JSON snapshot that it can edit while it works.
 Requires Python 3.11+.
 
 ```bash
-git clone https://github.com/joshuamschultz/simple-agent
-cd simple-agent
+git clone https://github.com/joshuamschultz/simple-agent-2
+cd simple-agent-2
 ./setup.sh
 ```
 
@@ -37,6 +37,22 @@ python3 agent.py --provider openai
 
 Local providers supported by `arcllm`, such as Ollama, need no API key.
 
+### Options
+
+```text
+--provider NAME     model provider (default: anthropic)
+--model ID          model id (default: the provider's default model)
+--allow-network     tell the agent it may use the network
+--allow-spawn       let the agent start one-off sub-agents (max depth 2)
+--no-questions      never stop to ask you; the agent decides by itself
+--quiet             hide the live activity lines
+--state PATH        agent definition (default: agent_state.json next to agent.py)
+--workspace PATH    runtime data (default: agent_workspace/ next to agent.py)
+```
+
+State and workspace are found next to `agent.py`, so you can run it from any folder.
+Only one session can hold a state file at a time; a second one exits instead of racing it.
+
 ## The object
 
 The core is `SelfBuildingAgent` in `agent.py`. The model-facing side stays small: one shell,
@@ -50,8 +66,14 @@ a short descriptive identity, and a meter. Everything else is a lever the model 
   drafting behavior — live, saved with its state, and rebound on load. `agent.run = run`,
   the way any Python object takes a new function.
 - `grow_skill` stores reusable judgment as prose; `read_skill` loads it on demand.
+- `forget_tool` and `forget_skill` remove what no longer earns its place.
+- `read_tool`, `read_prompt`, and `read_method` show the current source before a rewrite.
 - `update_prompt` and `update_identity` rewrite how the object thinks and acts.
-- `create_specialist` moves a coherent capability subset into a persistent child view.
+- `create_specialist` moves a coherent capability subset into a persistent child view;
+  `call_specialist` hands it work and `dissolve_specialist` folds it back.
+- `spawn_agent` runs one task in a throwaway sub-agent (only with `--allow-spawn`). Anything
+  it had to build to finish is kept.
+- `ask_user` asks you a question, but only when a person is at the terminal.
 - `survey` reads a large workspace source in bounded parts.
 - `compact` and `status` are the model's context management: it drops old exchanges itself,
   with a note of what must survive, and reads its meter (context, cost, time) after every turn.
@@ -201,7 +223,8 @@ workspace, but arbitrary generated Python cannot be securely confined by Python 
 Anything placed into model context is sent to the configured model provider. That may include
 user messages, selected workspace file contents, tool results, memory, prompts, and review
 inventory. Known stored secret values are redacted from tool output and traces, but do not put
-secrets directly into chat. Use `!secret NAME` instead.
+secrets directly into chat. Use `!secret NAME` instead. Shell commands receive it as the
+`SECRET_NAME` environment variable; grown tools read it with `self._secret("NAME")`.
 
 ## Development
 
