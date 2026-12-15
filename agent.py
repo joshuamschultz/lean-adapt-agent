@@ -1,31 +1,30 @@
 """
-Self-building agent, v5 — ONE FILE, ONE CLASS.
+Self-building agent, v6 — ONE FILE, ONE CLASS, FREEHAND-BASED.
 
-The harness owns: growth (draft->validate->register), sandboxed execution,
-secrets custody, raw storage, the team registry, feedback, and a
-maintenance cadence. Everything with judgment in it — what to build, when
-to promote a tool family into a standing specialist, when to dissolve one,
-what to remember, what its own prompt should say — belongs to the model.
+The harness is the bitter lesson applied to a self-building agent: preset
+workflows help weaker models but cage frontier ones. So the model-facing side
+is minimal — a short descriptive identity, one code tool, one growth tool,
+and a meter — and every decision (what to do, what to build, what to
+remember, what its own prompt should say) belongs to the model.
 
-Two kinds of growth:
-- TOOLS are Python, for work that must be deterministic. Drafted, validated,
-  registered, then run in a subprocess.
-- SKILLS are prose, for the judgment code can't hold: procedures, house
-  rules, checklists, gotchas. Only each skill's one-line index entry rides
-  in the prompt; the body loads on demand, so the library can grow large
-  without the prompt growing with it.
+What the object can do to itself:
+- WORK. bash is the one execution tool: one shell in the workspace, a
+  timeout the model sets, and it builds whatever the task needs — scripts,
+  files, installs, calls. Nothing about how the work happens is preset.
+- CHANGE. Tools are Python methods: grow_tool drafts one, validates it,
+  and binds it to the object — same name replaces, so repairing beats
+  forking. assign_method rewrites a method of the agent ITSELF, live and
+  saved — agent.run = run, the way any Python object takes a new
+  function. The loop, the review, the drafting prompt, even the identity
+  are methods and prompts like any other: readable, rewritable, rebound.
+- LEARN. Skills are prose for judgment code can't hold; memory is facts.
+  A meter after every turn (context, cost, time) plus a periodic review
+  of the transcript make feedback a first-class input.
 
-And one thing that is deliberately NOT growth: run_python runs a block of
-code in that same sandbox, with every grown tool already in scope, and keeps
-nothing. It is the scratch path — the loop, the filter, the count that would
-be a bad permanent tool. It is also how work stops costing context: a tool
-call puts its whole result in front of the model forever, where code puts
-only what it prints. Anything worth keeping gets grown afterwards.
-
-Two ways to face something bigger than the context window, and the choice is
-the whole trick: run_python when a filter or a count answers it, survey when
-it takes judgment to find. They hand off to each other — output too large to
-read is saved to a file and offered back as a path to survey.
+Context is yours: the model manages its own window with the compact lever
+(what leaves rides along as a running note). Automatic compaction exists
+only as a last resort at the window edge, so a small model does not end its
+turn mid-thought — off in spirit, on only when it must be.
 
 Team model (mixture-of-experts):
 - ONE central registry — every grown tool and skill, wherever it was grown,
@@ -47,10 +46,32 @@ Run:  export ANTHROPIC_API_KEY=...  &&  python3 agent.py
 Sandbox note: subprocess isolation stops accidents (hangs, crashes, casual
 vault access), not malice — same user, same filesystem. Container-wrap the
 identical runner before real stakes.
+
+The file, in the order you would read it:
+
+  constants & _RUNNER       the caps, and the sandbox every grown tool runs in
+  __init__ & the vault      what the object starts as; secrets custody
+  _raw_read/_raw_write      the memory store, one file, written atomically
+  _sandbox/_run_sandboxed   the one door into execution
+  _draft_method & grow_tool drafting a new method, then saving it for good
+  bash                      the shell — the primary tool
+  skills                    grow_skill, read_skill, forget_skill
+  survey                    reading something too long to read
+  identity & prompts        update_identity, read_prompt, update_prompt
+  assign_method/read_method rewriting the agent's OWN methods, live and saved
+  specialists & spawn       create/call/dissolve_specialist, spawn_agent
+  ask_user                  steering, at the terminal
+  act & the loop            one task: model call -> tools -> answer, with a meter
+  trimming & compaction     the window edge — the last resort, not a policy
+  traces & review           the record, the inventory, the periodic review
+  run & feedback            the entry points; a correction is ground truth
+  save & load               the state file: the object, on disk
+  REPL                      _main, the reporter, the asker
 """
 
 from __future__ import annotations
 import ast
+import fcntl
 import inspect
 import json
 import os
@@ -88,15 +109,28 @@ except ImportError:
 # hand-edit that dropped one — and a missing prompt is not a crash, it is an
 # agent quietly stopping being told something. Check on load, where it can
 # still be fixed.
-REQUIRED_PROMPTS = ("identity", "draft", "survey", "merge", "compact", "carried", "review")
+REQUIRED_PROMPTS = ("identity", "draft", "survey", "merge", "carried", "review")
 
 bootstrap(__file__)
 
+# ---------------- caps & knobs ----------------
+# Every number the harness enforces. Nothing here is a workflow: they are
+# ceilings (tokens, iterations, window), timeouts, and cadences (how often
+# to review). The judgment — what to build, what to remember, what to drop —
+# is the model's.
+
 MAX_TOKENS = 50000         # a cap, not a charge — only real output tokens bill
 MAX_TOOL_ITERS = 24
-CONTEXT_MESSAGES = 60      # running conversation kept in front of the model
+WINDOW_MESSAGES = 120     # hard window ceiling. The agent manages its own
+                          # context with the compact lever; past this the
+                          # oldest exchange compacts itself whether it asked
+                          # to or not. A last resort at the edge of the
+                          # window, not a threshold policy.
+WINDOW_CHARS = 480_000    # second last resort: the same, measured in
+                          # characters — for a few long tool results with
+                          # the message count still below the ceiling.
 COMPACT_RESULT_CHARS = 400 # of a tool result, how much the compactor gets to read
-CODE_OUTPUT_CHARS = 4000   # of what run_python prints, what may enter the window.
+CODE_OUTPUT_CHARS = 4000   # of what bash prints, what may enter the window.
                            # Past this the whole output goes to a file and comes
                            # back as a path — the point of running code is to
                            # keep the data out here, not to move the flood.
@@ -106,6 +140,8 @@ REVIEW_EVERY = 5                # review often; patterns hide in the gaps
 REVIEW_WINDOW = 50              # but always look back further than you review
 CORRECTIONS_BEFORE_REVIEW = 2   # or sooner, when the user has had to correct you
 SANDBOX_TIMEOUT = 30
+DRAFT_FAILURE_LIMIT = 2  # consecutive failed grow_tool drafts before the harness
+                         # tells the model to stop retrying the same description
 MAX_QUESTIONS_PER_TASK = 3  # steering, not an interview. Past this it decides
                             # for itself and says what it assumed.
 TRACES_IN_STATE = 200      # older traces live in the append-only log, not state
@@ -157,19 +193,19 @@ print("__RESULT__" + json.dumps({{"result": str(_RESULT)}}))
 
 # The two things a body can be. Everything else about the sandbox — the shim,
 # the grown tools, the cwd, the timeout, the redaction — is identical, which
-# is the reason run_python needed no second sandbox.
+# is the reason a grown tool needed no second sandbox.
 _CALL_ONE = "_RESULT = getattr(self, {fn_name!r})(**json.loads(sys.argv[1]))"
 
 
 class SelfBuildingAgent:
-    _META_ROOT = ("grow_tool", "read_tool", "grow_skill", "read_skill", "forget_skill",
-                   "forget_tool", "update_identity", "read_prompt", "update_prompt",
-                   "create_specialist",
+    _META_ROOT = ("bash", "grow_tool", "read_tool", "grow_skill", "read_skill",
+                   "forget_skill", "forget_tool", "update_identity", "read_prompt",
+                   "update_prompt", "assign_method", "read_method", "create_specialist",
                    "call_specialist", "dissolve_specialist", "spawn_agent",
-                   "run_python", "survey", "ask_user")
-    _META_CHILD = ("grow_tool", "read_tool", "grow_skill", "read_skill",
-                    "update_identity", "spawn_agent", "run_python", "survey",
-                    "ask_user")
+                   "survey", "ask_user", "compact", "status")
+    _META_CHILD = ("bash", "grow_tool", "read_tool", "grow_skill", "read_skill",
+                    "update_identity", "spawn_agent", "survey", "ask_user",
+                    "compact", "status")
 
     def __init__(self, client=None, workspace: str = "agent_workspace",
                  allow_network: bool = False, allow_spawn: bool = False,
@@ -190,12 +226,17 @@ class SelfBuildingAgent:
         # writes before this ever runs; a child gets them handed down from its
         # parent. Nothing here invents a default, so there is only ever one copy.
         self.prompts: dict[str, str] = {}
+        # Rewritten methods of THIS object, by name — assign_method writes
+        # here, load() rebinds from here. The class below is the stock
+        # agent; anything in here is the one that has been living.
+        self.overrides: dict[str, str] = {}
         self.manifest: dict[str, str | dict[str, str]] = {}  # all grown tools
         self.skills: dict[str, dict] = {}           # name -> {when, body, uses}
         self.team: dict[str, dict] = {}             # name -> {identity, tools, skills, description}
         self.traces: list[dict] = []
-        self.messages: list[dict] = []         # the live conversation
-        self.summary = ""                      # and what has fallen off the front of it
+        # --- the conversation, the live part ---
+        self.messages: list[dict] = []         # this session's window: user/assistant/tool
+        self.summary = ""                      # what has fallen off the front, as a note
         self.on_event = None        # optional observer; the REPL uses it to narrate
         self.ask_human = None       # optional questioner; set only when a person
                                     # is at the terminal. None -> ask_user is not
@@ -211,6 +252,16 @@ class SelfBuildingAgent:
         self._asked = [0]
         self._fresh_turn = False
         self._spawn_depth = 0
+        self._pruned = 0                  # exchanges dropped by manual compaction, not
+                                          # lost — folded into the running note
+        self._turn_start: float | None = None   # meter: wall time this turn
+        self._turn_calls = 0              # meter: model calls this turn
+        self._turn_cost = 0.0             # meter: dollars this turn
+        self._draft_failures = 0          # consecutive failed drafts, by this object
+        self._broken_tools: set[str] = set()  # manifest entries that will not compile:
+                                              # invisible to the schema, uncallable at run time
+        self._state_path: str | None = None   # set by load(); saves guard on it
+        self._loaded_stamp: tuple[int, int] | None = None  # (mtime_ns, size) at load
         self._vault_path = os.path.join(self.workspace, ".secrets.json")
         if not os.path.exists(self._vault_path):
             with open(self._vault_path, "w") as f:
@@ -329,7 +380,12 @@ class SelfBuildingAgent:
             return self._redact(combined)
         return self._redact(f"{FAILED}{(proc.stderr or 'no output').strip()[-800:]}")
 
-    # ---------------- the model ----------------
+    # ---------------- children: the one way an agent is born ----------------
+    #
+    # Every path that runs another agent — a specialist call, a one-off
+    # spawn, a survey reader — comes through _child here. One connection,
+    # one vault, one narration, one level deeper. Only who it is, where it
+    # works, and which slice of the registry it can see ever differ.
 
     def _absorb(self, child: "SelfBuildingAgent") -> None:
         """Take back everything a finished child produced.
@@ -405,6 +461,8 @@ class SelfBuildingAgent:
             self.model_seconds += time.perf_counter() - started
             self.model_calls += 1
         self.cost_usd += reply["cost_usd"] or 0.0
+        self._turn_calls += 1
+        self._turn_cost += reply["cost_usd"] or 0.0
         return reply
 
     @staticmethod
@@ -431,6 +489,8 @@ class SelfBuildingAgent:
         doc = self._summary(self._describe(entry))
         return f"- self.{sig}\n    {doc or '(no description)'}"
 
+    # ---------------- growth: the model's levers, in the order you meet them ----------------
+
     def _draft_method(self, gap_description: str) -> dict:
         import re as _re
         # Contracts, not source: a caller needs the interface, and seeing the
@@ -446,23 +506,51 @@ class SelfBuildingAgent:
                           flags=_re.MULTILINE).strip()
         spec = json.loads(cleaned)
         spec.setdefault("description", self._describe(spec.get("code", "")))
+        # Compile once, here, so a draft that does not compile dies as a
+        # concrete failure at the door — not a mystery one three levers later.
+        try:
+            compile(spec["code"], "<draft>", "exec")
+        except (SyntaxError, ValueError) as e:
+            raise ValueError(f"draft does not compile: {e}") from e
         return spec
 
     # ---------------- meta-tools (the model's levers) ----------------
 
     def grow_tool(self, description: str) -> str:
-        """Draft a new Python method from a concrete description (inputs,
-        output, behavior) and make it callable on your next step."""
+        """PERMANENTIZE one Python method: draft it from a concrete
+        description (inputs, output, behavior) and make it callable on your
+        next step. The same name REPLACES the tool it names.
+
+        What you built in bash is a tool you have not saved yet: when a
+        script works, describe it here — the draft prompt can be handed the
+        exact script — and it becomes part of you on every later turn.
+        """
         try:
             spec = self._draft_method(description)
-            if not self._validate(spec["code"], spec["name"]):
-                return f"{FAILED}draft did not validate — try a more concrete description."
-            self.manifest[spec["name"]] = {
-                "code": spec["code"],
-                "description": spec.get("description") or self._describe(spec["code"])}
-            return f"Grew {spec['name']}. Callable from your next step."
         except Exception as e:
+            # A failed draft (timeout, malformed reply) is retried with the
+            # same description — and the same failure. Cap the streak, or one
+            # flaky model call eats the whole tool-use budget.
+            self._draft_failures += 1
+            if self._draft_failures >= DRAFT_FAILURE_LIMIT:
+                self._draft_failures = 0
+                return (f"{FAILED}draft failed {DRAFT_FAILURE_LIMIT} times in a row "
+                        f"({type(e).__name__}: {e}). Stop retrying this description — "
+                        f"change it, split the work, or answer without the tool.")
             return f"{FAILED}draft error: {e}"
+        self._draft_failures = 0
+        if not self._validate(spec["code"], spec["name"]):
+            self._draft_failures += 1
+            if self._draft_failures >= DRAFT_FAILURE_LIMIT:
+                self._draft_failures = 0
+                return (f"{FAILED}draft did not validate {DRAFT_FAILURE_LIMIT} times in a row. "
+                        f"The description is not landing as one callable tool — split it or "
+                        f"make it more concrete.")
+            return f"{FAILED}draft did not validate — try a more concrete description."
+        self.manifest[spec["name"]] = {
+            "code": spec["code"],
+            "description": spec.get("description") or self._describe(spec["code"])}
+        return f"Grew {spec['name']}. Callable from your next step."
 
     def read_tool(self, name: str) -> str:
         """Read a grown tool's source. Do this before changing how something
@@ -485,28 +573,38 @@ class SelfBuildingAgent:
         verb = "Rewrote" if existing else "Wrote"
         return f"{verb} skill '{name}' ({len(body)} chars). It is in your index; read_skill loads it."
 
-    def run_python(self, code: str) -> str:
-        """Run Python now, in the sandbox, with everything you have grown in
-        scope: self.<tool>(...), self._raw_read(), self._raw_write(...),
-        self._secret(...), open(), any import. Nothing is registered or kept,
-        and each run is a fresh process — put what you need later in the store
-        or a file.
+    def bash(self, command: str, timeout: int = SANDBOX_TIMEOUT) -> str:
+        """Run a shell command — the agent's hands. One bash, in the agent
+        workspace, with the timeout you set. Inspect, compute, write files,
+        install, curl, git: build whatever the task needs, right here.
 
-        ONLY what you print comes back, so print the answer, not the data.
-        That is the whole point: a tool call puts its entire result in front of
-        you for the rest of the session, where code can read a hundred thousand
-        records and hand you one number. Use it to loop over a tool, filter,
-        count, join two tools, or look before deciding what to build. Writing
-        the same block twice is the signal to grow_tool it.
+        Secrets ride as SECRET_<NAME> environment variables, never in the
+        command text. Whatever comes back — stdout, stderr, a non-zero exit —
+        is redacted, and past the clip limit it is saved to a file and
+        offered back as a path rather than dumped into the window.
 
-        survey reads when the answer takes judgment; this one computes."""
-        out = self._sandbox(f"{code}\n")
-        if out.startswith(FAILED):
-            return out
-        if not out.strip():
-            return ("Ran without error and printed nothing. Nothing comes back but what "
-                    "you print — add a print() for the part you wanted to see.")
-        return self._clip(out, CODE_OUTPUT_CHARS, "printed")
+        What you do here is scratch until you save it: a script that works
+        is a tool you have not grown yet. grow_tool it and it is part of
+        you on every later turn."""
+        try:
+            proc = subprocess.run(["bash", "-lc", str(command)], capture_output=True,
+                                  text=True, timeout=max(1, int(timeout)),
+                                  cwd=self.workspace,
+                                  env={"PATH": os.environ.get("PATH", ""),
+                                       "HOME": self.workspace,
+                                       **{f"SECRET_{k}": v
+                                          for k, v in self._secrets().items()}})
+        except subprocess.TimeoutExpired:
+            return f"{FAILED}exceeded {timeout}s timeout"
+        except (TypeError, ValueError) as e:
+            return f"{FAILED}bad command or timeout: {e}"
+        text = proc.stdout or ""
+        if proc.stderr:
+            text += f"\n[stderr]\n{proc.stderr}" if text else proc.stderr
+        if proc.returncode != 0:
+            text = f"{FAILED}exit {proc.returncode}" + (("\n" + text.strip()) if text.strip() else "")
+        text = self._redact((text or "").strip()) or "(no output — print what you want back)"
+        return self._clip(text, CODE_OUTPUT_CHARS, "output")
 
     def _clip(self, text: str, limit: int, verb: str) -> str:
         """Keep an oversized result out of the window without losing any of it.
@@ -544,7 +642,7 @@ class SelfBuildingAgent:
 
         This is the expensive read: a whole agent per part. Use it when finding
         the answer takes judgment — what is here, what is odd, what is missing.
-        When a filter, a count or a lookup by key would settle it, run_python
+        When a filter, a count or a lookup by key would settle it, bash
         reads the same sources for one call and no reading at all."""
         try:
             text = self._source_text(source)
@@ -608,11 +706,53 @@ class SelfBuildingAgent:
     def read_skill(self, name: str) -> str:
         """Load one skill's full text into this turn. Read a skill BEFORE
         doing the work it covers, not after."""
+        # Reading a skill is also how it earns its place: the count rides in
+        # the review inventory, and a skill never read is a candidate for
+        # rewriting or forgetting.
         skill = self.skills.get(name)
         if not skill:
             return f"{FAILED}no skill named '{name}'. Index: {list(self.skills.keys())}"
         skill["uses"] = skill.get("uses", 0) + 1
         return f"SKILL {name} — {skill['when']}\n\n{skill['body']}"
+
+    # ---------------- context: the model's window, its call ----------------
+
+    def compact(self, exchanges: int = 1, note: str = "") -> str:
+        """Manage your own context. Drop the oldest exchange(s) out of the
+        conversation; `note` is anything that must survive the drop — a
+        fact, a decision, a correction, an identifier — and it rides in the
+        system prompt from then on.
+
+        The window edge still folds whatever falls off on its own; this is
+        the lever that gets there first, on your schedule, in your words."""
+        if self._spawn_depth:
+            return f"{FAILED}only the root session has a conversation to compact."
+        wanted = max(1, int(exchanges))
+        dropped = 0
+        while dropped < wanted and self.messages:
+            # Whole exchanges leave together — cutting mid-exchange would
+            # orphan a tool call from its result.
+            self.messages.pop(0)
+            while self.messages and self.messages[0]["role"] != "user":
+                self.messages.pop(0)
+            dropped += 1
+        if note.strip():
+            self.summary = (self.summary + "\n\n" + note.strip()).strip()
+        self._pruned += dropped
+        return (f"Dropped {dropped} exchange(s); note {'updated' if note.strip() else 'unchanged'} "
+                f"({len(self.summary)} chars). Conversation: {len(self.messages)} messages.")
+
+    def status(self) -> str:
+        """The meter, on demand: where the window stands, and what this turn
+        and the session have cost so far.
+
+        The same numbers ride along as a line after every turn (_meter_note)
+        and print in the REPL footer — the model reads them without asking,
+        and this lever is for looking closer."""
+        waited = time.perf_counter() - self._turn_start if self._turn_start else 0.0
+        return (f"context: {len(self.messages)} messages, carried note {len(self.summary)} chars\n"
+                f"this turn: {self._turn_calls} model calls, ${self._turn_cost:.4f}, {waited:.1f}s\n"
+                f"session: ${self.cost_usd:.4f} over {self.model_calls} calls")
 
     def forget_tool(self, name: str) -> str:
         """Delete a tool that should not exist — a one-off you kept, or one
@@ -690,22 +830,74 @@ class SelfBuildingAgent:
         self.prompts[name] = text
         return f"Rewrote the '{name}' prompt ({len(text)} chars). It takes effect immediately."
 
+    def read_method(self, name: str) -> str:
+        """Read the source of one of your own methods — the current one,
+        rewrite included. Read before assigning, the same as a tool."""
+        if name.startswith("_") or not hasattr(SelfBuildingAgent, name):
+            return f"{FAILED}no method named '{name}'."
+        source = self.overrides.get(name)
+        if source is None:
+            try:
+                source = inspect.getsource(getattr(SelfBuildingAgent, name))
+            except (OSError, TypeError):
+                return f"{FAILED}cannot read the source of '{name}'."
+        return f"self.{name} — current source:\n\n{source}"
+
+    def assign_method(self, name: str, code: str) -> str:
+        """Rewrite one of your own methods and put it to work at once —
+        agent.run = run, the way any object takes a new function.
+
+        The name must already be yours (this replaces behavior, it never
+        invents a lever), and the code must define exactly one function of
+        that name. Saved with your state and rebound on load, so the rewrite
+        outlives the session — including the loop itself: act is a method
+        like any other."""
+        if name.startswith("_") or not hasattr(SelfBuildingAgent, name):
+            return (f"{FAILED}no method named '{name}' on you. The core ones: "
+                    f"run, act, review, feedback, save, load.")
+        try:
+            tree = ast.parse(code, "<assign>", "exec")
+            fns = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
+            if len(fns) != 1 or fns[0].name != name:
+                return f"{FAILED}code must define exactly one function named '{name}'."
+            ns: dict = {}
+            exec(compile(tree, "<assign>", "exec"), ns)
+            fn = ns[name]
+        except (SyntaxError, ValueError) as e:
+            return f"{FAILED}does not compile: {e}"
+        self._bind(name, fn)
+        self.overrides[name] = code
+        return (f"Assigned self.{name} — live now, saved with your state, "
+                f"rebound on load. Its schema and docstring update with it.")
+
+    def _bind(self, name: str, fn) -> None:
+        """Put a function onto THIS object the way a method belongs there:
+        a bare function assigned to an instance takes no self, so it is
+        bound first. Instance-level only — the class keeps the stock method,
+        so children and siblings are untouched by one object's rewrite."""
+        import types as _t
+        setattr(self, name, _t.MethodType(fn, self))
+
     def create_specialist(self, name: str, identity: str, tools: list, description: str,
                           skills: list | None = None) -> str:
         """Promote a tool-and-skill family into a standing specialist: its own
         system prompt, the named tool subset and skill subset (both moved out
         of your context), a one-line description for your roster, and its own
         persistent memory that accumulates across every call to it."""
-        if not _re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,47}", name):
+        if not _re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,47}", str(name).strip()):
             return f"{FAILED}specialist name must be a short lowercase slug."
-        skills = list(skills or [])
+        name = str(name).strip()
+        # Names arrive as lists, JSON texts, or bare comma-separated lines —
+        # never iterate a raw string into characters.
+        tools = self._name_list(tools)
+        skills = self._name_list(skills)
         missing = [t for t in tools if t not in self.manifest]
         if missing:
             return f"{FAILED}unknown tools {missing} — grow them before promoting them."
         unknown = [s for s in skills if s not in self.skills]
         if unknown:
             return f"{FAILED}unknown skills {unknown} — write them with grow_skill first."
-        self.team[name] = {"identity": identity, "tools": list(tools), "skills": skills,
+        self.team[name] = {"identity": identity, "tools": tools, "skills": skills,
                            "description": description}
         os.makedirs(os.path.join(self.workspace, "team", name), exist_ok=True)
         return (f"Specialist '{name}' registered with {len(tools)} tools and {len(skills)} skills. "
@@ -749,7 +941,7 @@ class SelfBuildingAgent:
         if you had built it."""
         if self._spawn_depth >= MAX_SPAWN_DEPTH:
             return f"{FAILED}max recursion depth reached."
-        names = tools if tools else list(self.manifest.keys())
+        names = self._name_list(tools) if tools else list(self.manifest.keys())
         child = self._child(identity,
                             os.path.join(self.workspace, f"adhoc_{uuid.uuid4().hex[:6]}"),
                             names)
@@ -758,6 +950,27 @@ class SelfBuildingAgent:
         grown = [n for n in child.manifest if n not in names]
         output = self._run_child(child, task)
         return output + (f" [it also built, and you kept: {', '.join(grown)}]" if grown else "")
+
+    @staticmethod
+    def _name_list(value) -> list[str]:
+        """Names, however the model sends them: a real list, a JSON text
+        ('["a", "b"]'), a comma-separated string ('a, b'), or one bare name.
+        A string is never iterated into its characters."""
+        if value is None:
+            return []
+        if isinstance(value, str):
+            s = value.strip()
+            if s[:1] in "[{":
+                try:
+                    parsed = json.loads(s)
+                except json.JSONDecodeError:
+                    parsed = None
+                if isinstance(parsed, list):
+                    return [str(v).strip() for v in parsed if str(v).strip()]
+            return [p.strip() for p in _re.split(r"[,;\n]", s) if p.strip()]
+        if isinstance(value, (list, tuple)):
+            return [str(v).strip() for v in value if str(v).strip()]
+        return [str(value).strip()]
 
     @staticmethod
     def _options(options: list) -> list[tuple]:
@@ -828,7 +1041,12 @@ class SelfBuildingAgent:
                     "went, and keep going — do not ask this again.")
         return f"They chose: {answer}"
 
-    # ---------------- schemas & system prompt ----------------
+    # ---------------- what the model sees ----------------
+    #
+    # The tool schemas, the system prompt, and the narration events — the
+    # whole model-facing surface of the object, assembled fresh every turn
+    # from what it currently is. Rewrite a method or a prompt and the next
+    # turn's surface shows the rewrite; nothing is cached.
 
     def _meta_names(self):
         """Which levers exist this turn. A lever with nothing behind it is not
@@ -874,11 +1092,17 @@ class SelfBuildingAgent:
                 exec(compile(self._code(entry), "<schema>", "exec"), {"__builtins__": {}}, ns)
                 fn = ns.get(name)
                 if not fn:
+                    self._broken_tools.add(name)
                     continue
                 tool = self._schema_for(name, fn, skip_self=True)
                 tool["description"] = self._summary(self._describe(entry)) or tool["description"]
                 schema.append(tool)
             except Exception:
+                # A tool that will not compile is NOT callable and never was.
+                # Dropping it silently from the schema is how it becomes a
+                # ghost: the model calls it, the harness says "no such tool",
+                # and the loop burns its budget rediscovering the same fact.
+                self._broken_tools.add(name)
                 continue
         return schema
 
@@ -935,6 +1159,11 @@ class SelfBuildingAgent:
         the session without becoming part of it.
         """
         self._fresh_turn = fresh
+        # The meter resets with every task: turn-scoped counters, so what
+        # comes back at the end of the turn is about THIS turn.
+        self._turn_start = time.perf_counter()
+        self._turn_calls = 0
+        self._turn_cost = 0.0
         if self._spawn_depth == 0:
             self._asked[0] = 0      # a fresh budget per task, spent by whoever
                                     # ends up doing the work
@@ -957,6 +1186,7 @@ class SelfBuildingAgent:
                 if not fresh:
                     messages.append({"role": "assistant", "content": answer or "(no answer)"})
                     self._trim_conversation()
+                    self._meter_note(messages)
                 return answer, calls
             blocks = ([{"type": "text", "text": reply["content"]}] if reply["content"] else []) + [
                 {"type": "tool_use", "id": c["id"], "name": c["name"], "arguments": c["arguments"]}
@@ -968,12 +1198,23 @@ class SelfBuildingAgent:
                 name, args = call["name"], call["arguments"]
                 self._emit("start", name, args, fresh=fresh)
                 try:
+                    # Two kinds of call, two ways to run them. A lever runs
+                    # here on THIS object — which is why a method rewrite
+                    # takes effect mid-flight. A grown tool runs in the
+                    # sandbox subprocess, bound to its own shim instance.
                     if name in meta:
                         result = getattr(self, name)(**args)
                     elif name in self.manifest:
                         result = self._run_sandboxed(name, args)
                     else:
-                        result = f"{FAILED}no such tool: {name}"
+                        # The name is real but unreachable — it exists in the
+                        # manifest and will not compile. Say so: "no such tool"
+                        # reads as "you imagined it", and the model loops.
+                        known = name in self.manifest or name in self._broken_tools
+                        hint = (" It IS in your manifest but its code will not compile — "
+                                "read_tool it, then grow_tool a corrected version under the same name."
+                                if known else "")
+                        result = f"{FAILED}no such tool: {name}.{hint}"
                 except Exception as e:
                     result = f"{FAILED}{type(e).__name__}: {e}"
                 result = str(result)
@@ -985,20 +1226,37 @@ class SelfBuildingAgent:
             messages.append({"role": "tool", "content": tool_results})
         if not fresh:
             self._trim_conversation()
+            self._meter_note(messages)
         return "[no final answer — exceeded tool-use iteration budget]", calls
 
-    def _trim_conversation(self) -> None:
-        """Hold the conversation to CONTEXT_MESSAGES by COMPACTING what falls
-        off the front of it, never by simply deleting it.
+    def _meter_note(self, messages: list[dict]) -> None:
+        """One meter line after every turn, the way a dashboard sits under a
+        gauge: what the context holds now, what this turn cost, what the
+        session has cost. The model reads it and decides whether its own
+        context needs managing — the number is the prompt, the decision is
+        the model's."""
+        waited = time.perf_counter() - self._turn_start if self._turn_start else 0.0
+        note = (f"[meter: context {len(self.messages)} messages · "
+                f"turn {self._turn_calls} model calls · ${self._turn_cost:.4f} this turn · "
+                f"${self.cost_usd:.4f} session · {waited:.0f}s this turn]")
+        messages.append({"role": "user", "content": note})
 
-        Whole exchanges leave together — cutting mid-exchange would orphan a
-        tool call — and what leaves is folded into a running note that rides
-        in the system prompt from then on. Deleting outright is silent
-        amnesia: the model goes on answering with no way to know that what it
-        needed was thrown away two turns ago, and the user finds out first.
-        """
+    def _trim_conversation(self) -> None:
+        """The last resort at the window edge — not a policy.
+
+        The agent manages its own context with the compact lever. This only
+        fires when the window would actually overflow — too many messages,
+        or too many characters in them — and then it does the minimum: the
+        oldest exchange leaves, whole (cutting mid-exchange would orphan a
+        tool call), and is folded into the running note rather than deleted.
+        A trim that loses data silently is the failure mode worse than the
+        overflow it prevents."""
+        def oversized() -> bool:
+            return (len(self.messages) > WINDOW_MESSAGES
+                    or sum(len(str(m["content"])) for m in self.messages) > WINDOW_CHARS)
+
         dropped: list[dict] = []
-        while len(self.messages) > CONTEXT_MESSAGES:
+        while oversized() and self.messages:
             dropped.append(self.messages.pop(0))
             while self.messages and self.messages[0]["role"] != "user":
                 dropped.append(self.messages.pop(0))
@@ -1136,7 +1394,7 @@ class SelfBuildingAgent:
         builtin = sorted(((n, c) for n, c in tool_calls.items() if n not in self.manifest),
                           key=lambda p: -p[1])
         if builtin:
-            # How you spent your turns outside your own tools. Heavy run_python
+            # How you spent your turns outside your own tools. Heavy bash
             # or raw-store use is a tool you never got around to growing.
             out.append("Built-in calls this window: " + ", ".join(f"{n} {c}x" for n, c in builtin))
 
@@ -1213,14 +1471,41 @@ class SelfBuildingAgent:
 
     # ---------------- persistence ----------------
 
+    @staticmethod
+    def _stamp_of(path: str) -> tuple[int, int] | None:
+        """(mtime_ns, size) of a file, or None if it is not there."""
+        try:
+            st = os.stat(path)
+        except OSError:
+            return None
+        return (st.st_mtime_ns, st.st_size)
+
     def save(self, path: str) -> None:
         # Only the recent tail of history lives here. The rest is already in
         # workspace/traces.jsonl, so state.json stays a roughly fixed size no
         # matter how many months this agent has been running.
+        #
+        # Staleness guard: this object loaded its copy at some point, and if
+        # the file on disk has changed since — a second agent instance saved,
+        # or a human or script edited it — writing would silently revert
+        # whatever landed in the meantime. Keep their version next to the
+        # state file instead of discarding it, then save this session's.
+        if self._state_path == path and self._loaded_stamp is not None:
+            if self._stamp_of(path) != self._loaded_stamp:
+                backup = f"{path}.conflict-{time.strftime('%Y%m%d-%H%M%S')}"
+                try:
+                    shutil.copy2(path, backup)
+                    kept = f"their version kept at {backup}; "
+                except OSError:
+                    kept = ""
+                print(f"[state warning: {path} changed on disk since this session "
+                      f"loaded it — {kept}saving this session's state over it]",
+                      file=sys.stderr)
         tmp = path + ".tmp"
         with open(tmp, "w") as f:
             json.dump({"manifest": self.manifest, "skills": self.skills,
                         "prompts": self.prompts,      # identity lives in here too
+                        "overrides": self.overrides,  # rewritten methods of self
                         "team": self.team,
                         "since_review": self.tasks_since_maintenance,
                         "corrections_since_review": self.corrections_since_review,
@@ -1228,10 +1513,16 @@ class SelfBuildingAgent:
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp, path)
+        # Re-stamp: this process just wrote the file, so its own next save
+        # must not mistake this write for an external change.
+        self._state_path = path
+        self._loaded_stamp = self._stamp_of(path)
 
     def load(self, path: str):
         with open(path) as f:
             data = json.load(f)
+        self._state_path = path
+        self._loaded_stamp = self._stamp_of(path)
         # Lift legacy bare-code entries into {code, description}.
         self.manifest = {}
         for n, entry in data.get("manifest", {}).items():
@@ -1243,6 +1534,19 @@ class SelfBuildingAgent:
         # install; every edit since is the agent's own. Nothing overlays a
         # default on top, because there is no default to overlay.
         self.prompts = data.get("prompts", {})
+        # Rewritten methods, rebound the same way assign_method bound them:
+        # the instance takes the new function, so the rewrite is live the
+        # moment the object comes back. An override that no longer compiles
+        # is skipped, never fatal — the stock method stands until it is fixed.
+        self.overrides = {}
+        for name, code in (data.get("overrides") or {}).items():
+            try:
+                ns: dict = {}
+                exec(compile(code, "<override>", "exec"), ns)
+                self._bind(name, ns[name])
+                self.overrides[name] = code
+            except (SyntaxError, ValueError, KeyError):
+                pass
         if "identity" in data:          # state written before identity moved in
             self.prompts["identity"] = data["identity"]
         self.team = data.get("team", {})
@@ -1263,6 +1567,7 @@ class SelfBuildingAgent:
 # building a tool, writing a note and promoting a specialist are all visibly
 # ordinary moves — not hidden machinery.
 _ACTIVITY = {
+    "bash":                ("$", "ran"),
     "grow_tool":           ("✎", "built a tool"),
     "read_tool":           ("↳", "read a tool"),
     "grow_skill":          ("✎", "wrote a note"),
@@ -1271,9 +1576,11 @@ _ACTIVITY = {
     "forget_tool":         ("✗", "dropped a tool"),
     "update_identity":     ("⟲", "rewrote itself"),
     "read_prompt":         ("↳", "read a prompt"),
-    "run_python":          ("⟩", "ran code"),
+    "assign_method":       ("⟲", "reassigned a method"),
+    "read_method":         ("↳", "read a method"),
     "survey":              ("⌕", "read all of"),
     "compact":             ("⇲", "compacted"),
+    "status":              ("◷", "read the meter"),
     "update_prompt":       ("⟲", "rewrote a prompt"),
     "create_specialist":   ("⚑", "new specialist"),
     "call_specialist":     ("→", "handed off to"),
@@ -1287,11 +1594,12 @@ _HANDOFF = ("call_specialist", "spawn_agent")
 # Colour says WHAT KIND of thing a name is, so a tool never reads as a note.
 _ANSI = {"tool": "36", "skill": "32", "prompt": "35", "team": "33",
          "store": "34", "ok": "32", "bad": "31", "dim": "2"}
-_KIND = {"grow_tool": "tool", "read_tool": "tool",
+_KIND = {"bash": "tool", "grow_tool": "tool", "read_tool": "tool",
          "forget_tool": "tool",
          "grow_skill": "skill", "read_skill": "skill", "forget_skill": "skill",
          "read_prompt": "prompt", "update_prompt": "prompt", "update_identity": "prompt",
-         "survey": "store", "compact": "prompt", "run_python": "tool",
+         "assign_method": "prompt", "read_method": "prompt",
+         "survey": "store", "compact": "prompt", "status": "store",
          "create_specialist": "team", "call_specialist": "team",
          "dissolve_specialist": "team", "spawn_agent": "team"}
 
@@ -1332,12 +1640,14 @@ def _columns(tool: str, args: dict, result: str) -> tuple[str, str]:
         return name, _one_line(args.get("when_to_use"), 44)
     if tool in ("read_skill", "read_tool"):
         return name, _one_line(_described(result), 44)
-    if tool == "run_python":
-        # The code is the readable part, and its first line usually says what
-        # the block is for. The return is whatever it chose to print.
-        return _one_line(args.get("code"), 22), _one_line(result, 44)
+    if tool == "bash":
+        # The command is the readable part, and its first line usually says
+        # what it is for. The return is whatever it chose to print.
+        return _one_line(args.get("command"), 22), _one_line(result, 44)
+    if tool == "assign_method":
+        return name, ""
     if tool == "compact":
-        return f"{args.get('messages')} messages", _one_line(args.get("note"), 44)
+        return f"{args.get('exchanges', 1)} exchange(s)", _one_line(args.get("note"), 44)
     if tool == "survey":
         return _one_line(args.get("source") or "memory", 22), \
             _one_line(args.get("question"), 44)
@@ -1583,6 +1893,20 @@ def _main():
                    help="never stop to ask you anything — it decides everything itself")
     args = p.parse_args()
 
+    # One agent at a time. Two REPL processes each hold an in-memory copy of
+    # the state and whoever saves last wins — the loser silently reverts the
+    # winner's growth. Hold an exclusive lock on the state file for the life
+    # of the session; a second instance exits instead of racing. The OS drops
+    # the lock when a process dies, so a crashed session never locks anyone
+    # out for good.
+    lock_path = args.state + ".lock"
+    lock_fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        sys.exit(f"another agent instance is already running against {args.state} — "
+                 f"wait for it to exit, then try again")
+
     agent = SelfBuildingAgent(workspace=args.workspace,
                                 allow_network=args.allow_network, allow_spawn=args.allow_spawn,
                                 provider=args.provider, model=args.model)
@@ -1689,6 +2013,8 @@ def _main():
         try:
             wall, calls, waiting = time.perf_counter(), agent.model_calls, agent.model_seconds
             answer = agent.run(task)["output"]
+            # The meter, the way it rides in the window: one line of where
+            # things stand, printed the moment the answer exists.
             if agent.on_event:
                 # The narrator already said the answer, mid-turn. All that's
                 # left is the footer: model time vs total time is the whole
@@ -1699,6 +2025,7 @@ def _main():
                       f"waiting on the model · {wall:.1f}s total")
             else:
                 print(answer)
+            print(agent.status())
         except Exception as e:
             # A provider error should cost you one turn, not the session.
             print(f"[call failed: {type(e).__name__}: {str(e)[:300]}]")

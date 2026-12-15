@@ -39,14 +39,22 @@ Local providers supported by `arcllm`, such as Ollama, need no API key.
 
 ## The object
 
-The core is `SelfBuildingAgent` in `agent.py`. It begins with a small set of levers:
+The core is `SelfBuildingAgent` in `agent.py`. The model-facing side stays small: one shell,
+a short descriptive identity, and a meter. Everything else is a lever the model may pull:
 
-- `grow_tool` writes deterministic Python and adds it to the object.
-- `grow_skill` stores reusable judgment as prose.
+- `bash` is the one execution tool: the model builds whatever the task needs — scripts, files,
+  installs, calls — in the workspace, with a timeout it sets.
+- `grow_tool` saves what works: drafted, validated, and bound to the object as a method.
+  Same name replaces, so repairing beats forking.
+- `assign_method` rewrites one of the object's own methods — the loop, the review, even the
+  drafting behavior — live, saved with its state, and rebound on load. `agent.run = run`,
+  the way any Python object takes a new function.
+- `grow_skill` stores reusable judgment as prose; `read_skill` loads it on demand.
 - `update_prompt` and `update_identity` rewrite how the object thinks and acts.
 - `create_specialist` moves a coherent capability subset into a persistent child view.
-- `run_python` performs one-off computation without creating a permanent tool.
 - `survey` reads a large workspace source in bounded parts.
+- `compact` and `status` are the model's context management: it drops old exchanges itself,
+  with a note of what must survive, and reads its meter (context, cost, time) after every turn.
 
 The model chooses when to use those levers. The Python harness validates, executes, stores,
 and exposes the result on the next model step.
@@ -72,12 +80,16 @@ answer + current state snapshot
   "manifest": {},
   "skills": {},
   "prompts": {},
+  "overrides": {},
   "team": {},
   "since_review": 0,
   "corrections_since_review": 0,
   "traces": []
 }
 ```
+
+`overrides` holds rewritten methods of the object itself; `prompts` holds every prompt,
+including its identity. The snapshot is the whole agent.
 
 There are no component versions or embedded historical revisions. Saving writes one atomic
 snapshot, so an interrupted write cannot leave a half-written agent.
@@ -150,7 +162,7 @@ Use `!fb` when an answer is wrong:
 ```
 
 The correction becomes a new task that must repair its cause—data, tool, skill, prompt,
-identity, or specialist—not merely apologize.
+method, identity, or specialist—not merely apologize.
 
 Every few tasks, maintenance reviews recent real exchanges alongside the current capability
 inventory. It looks for repeated manual work, unused or overlapping capabilities, missed
@@ -177,10 +189,10 @@ exit               save and exit
 
 ## Execution and privacy boundary
 
-Generated Python runs in a separate process with a timeout, but it is not a hostile-code
-sandbox. It runs with the local user's operating-system authority. Use this project as trusted
-personal automation; use a disposable container before pointing an untrusted model at valuable
-files or credentials.
+The shell and generated Python run in a separate process with a timeout, but they are not a
+hostile-code sandbox: they run with the local user's operating-system authority. Use this
+project as trusted personal automation; use a disposable container before pointing an untrusted
+model at valuable files or credentials.
 
 Network use is off by instruction by default and enabled with `--allow-network`; this flag is
 not an operating-system firewall. Filesystem access initiated through `survey` stays inside the
