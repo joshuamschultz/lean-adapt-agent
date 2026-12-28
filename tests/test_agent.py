@@ -123,9 +123,30 @@ def test_defaults_are_a_complete_current_state() -> None:
         "corrections_since_review",
         "traces",
     }
-    assert {"identity", "draft", "survey", "merge", "carried", "review"} <= set(
+    assert {"identity", "draft", "survey", "merge", "carried", "compact", "review"} <= set(
         defaults["prompts"]
     )
+
+
+def test_compact_with_default_prompts_keeps_the_summary(agent: SelfBuildingAgent) -> None:
+    class FakeClient:
+        def __init__(self) -> None:
+            self.system = ""
+
+        def complete(self, system: str, *args: object, **kwargs: object) -> dict:
+            self.system = system
+            return {"content": "The user is Ada.", "tool_calls": [],
+                    "stop_reason": "end_turn", "cost_usd": 0}
+
+    client = FakeClient()
+    agent.client = client
+    agent.load("defaults.json")
+    agent.summary = "Earlier note."
+
+    agent._compact([{"role": "user", "content": "My name is Ada."}])
+
+    assert agent.summary == "The user is Ada."
+    assert "Earlier note." in client.system
 
 
 def test_bash_runs_in_the_workspace(agent: SelfBuildingAgent) -> None:

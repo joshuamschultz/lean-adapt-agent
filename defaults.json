@@ -7,6 +7,7 @@
     "survey": "Read this part of a large source and answer only what it contributes to the question. Preserve exact names, values, and paths. Do not speculate or discuss the chunking. If it contributes nothing, answer exactly: nothing here\n\nQuestion: {question}\nPart {part} of {parts}.",
     "merge": "Merge the supplied findings into one direct answer to this question: {question}\n\nDeduplicate records, preserve exact values, and return only the answer.",
     "carried": "Earlier conversation, compacted as facts:\n{summary}",
+    "compact": "Replace the older conversation with one compact factual note. Combine the previous note with the supplied exchanges. Preserve user facts, decisions, corrections, exact identifiers, and unfinished requests. Drop chatter, reasoning, and superseded results.\n\nPrevious note:\n{summary}",
     "review": "Review the last {REVIEW_WINDOW} real exchanges and the current capability inventory. Find repeated failures, corrections not fixed at their source, unused or overlapping tools, skills that should have been loaded, repeated manual work that should become a tool, and unreachable or split stored data. Make the smallest durable fixes using the agent's existing levers. End with a short account of what changed.\n\nEXCHANGES\n{transcript}\n\nINVENTORY\n{inventory}"
   },
   "overrides": {},
