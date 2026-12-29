@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/header.jpg" alt="simple-agent: one Python object that builds and rewrites its own capabilities" width="100%">
+  <img src="assets/header.jpg" alt="lean-adapt-agent: one Python object that builds and rewrites its own capabilities" width="100%">
 </p>
 
-# simple-agent
+# lean-adapt-agent
 
 A proof of concept for two ideas:
 
@@ -22,8 +22,8 @@ month-end report down to two tool calls.
 Requires Python 3.11+.
 
 ```bash
-git clone https://github.com/joshuamschultz/simple-agent-2
-cd simple-agent-2
+git clone https://github.com/joshuamschultz/lean-adapt-agent
+cd lean-adapt-agent
 ./setup.sh
 ```
 
