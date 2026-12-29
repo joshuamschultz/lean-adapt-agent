@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/header.jpg" alt="lean-adapt-agent: one Python object that builds and rewrites its own capabilities" width="100%">
+  <img src="assets/header.jpg" alt="Lean Adapt Agent: one Python object that builds and rewrites its own capabilities" width="100%">
 </p>
 
-# lean-adapt-agent
+# Lean Adapt Agent
 
 A proof of concept for two ideas:
 

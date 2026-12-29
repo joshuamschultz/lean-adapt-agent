@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="images/header.jpg" alt="CFO agent: a lean-adapt-agent example that learns the books, builds its own tools, and takes correction" width="100%">
+  <img src="images/header.jpg" alt="CFO agent: a Lean Adapt Agent example that learns the books, builds its own tools, and takes correction" width="100%">
 </p>
 
 # CFO agent: a walkthrough
 
-A fresh lean-adapt-agent is given the books of a small manufacturer and asked to act as its
+A fresh Lean Adapt Agent is given the books of a small manufacturer and asked to act as its
 finance assistant. Over twelve steps it learns the data, gets three corrections, writes its
 own tools, and produces month-end reports. By the end, a month-end report takes two tool calls.
 
